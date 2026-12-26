@@ -148,9 +148,10 @@ details.det .tag{font-size:11px;font-weight:700;color:var(--brand);background:va
 .sheet{width:100%;max-width:780px;background:var(--card);border-radius:20px 20px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));max-height:80dvh;display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(0,0,0,.12);animation:rise .25s cubic-bezier(.2,.7,.3,1)}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .sheet-head b{font-size:15px}
-.sheet-legend{display:flex;gap:13px;font-size:11.5px;color:var(--muted);margin-bottom:10px;flex-wrap:wrap}
+.sheet-legend{display:flex;gap:13px;font-size:11.5px;color:var(--muted);margin-bottom:8px;flex-wrap:wrap;flex:0 0 auto}
 .sheet-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:middle}
-.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;overflow:auto;padding:2px 1px 8px}
+.nav-filter,.sheet-actions{flex:0 0 auto}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;overflow:auto;padding:2px 1px 8px;flex:1}
 .num{aspect-ratio:1;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);font:700 12.5px/1 inherit;cursor:pointer;display:grid;place-items:center;transition:.12s}
 .num:hover{transform:translateY(-1px);border-color:var(--brand-line)}
 .num.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
@@ -159,6 +160,42 @@ details.det .tag{font-size:11px;font-weight:700;color:var(--brand);background:va
 .sheet-actions{display:flex;gap:9px;margin-top:10px}
 .sheet-actions .btn{font-size:13.5px;padding:12px 14px}
 .link-btn{background:none;border:none;color:var(--brand);font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;padding:6px 8px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px;flex:0 0 auto;align-self:center}
+/* 题目列表抽屉 */
+.sheet-mask{justify-content:flex-end;align-items:stretch}
+.sheet{width:min(430px,94vw);max-width:none;max-height:100dvh;height:100dvh;border-radius:18px 0 0 18px;padding:14px 14px calc(14px + env(safe-area-inset-bottom));animation:slidein .22s cubic-bezier(.2,.7,.3,1)}
+@keyframes slidein{from{transform:translateX(28px);opacity:.4}to{transform:none;opacity:1}}
+.sheet-head{flex:0 0 auto;gap:8px}
+.sheet-head b{font-size:15px;display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet-head>div{flex:0 0 auto}
+.nav-tools{display:flex;gap:7px;align-items:center;margin-bottom:9px;flex-wrap:wrap;flex:0 0 auto}
+.nav-tab{font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer}
+.nav-tab.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.nav-search{flex:1;min-width:110px;font:inherit;font-size:12.5px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.nav-filter{display:flex;gap:6px;margin-bottom:9px}
+.nav-filter button{flex:1;font:inherit;font-size:12px;font-weight:650;padding:7px 4px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer}
+.nav-filter button.on{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+.nav-list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:2px 1px 8px}
+.nav-item{display:flex;align-items:flex-start;gap:9px;width:100%;text-align:left;font:inherit;font-size:13px;line-height:1.45;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer;transition:.12s}
+.nav-item:hover{border-color:var(--brand-line);background:var(--brand-soft)}
+.nav-item.cur{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+.nav-item .no{flex:0 0 auto;min-width:26px;height:22px;border-radius:6px;display:grid;place-items:center;font:700 11.5px/1 inherit;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.nav-item.ok .no{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.nav-item.no-ans .no{background:var(--no-soft);border-color:var(--no);color:var(--no)}
+.nav-item.cur .no{background:var(--brand);border-color:var(--brand);color:#fff}
+.nav-item .txt{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nav-item .st{flex:0 0 auto;font-size:11px;font-weight:750;padding:2px 6px;border-radius:99px;color:var(--muted);background:var(--card)}
+.nav-item.ok .st{color:var(--ok);background:var(--ok-soft)}
+.nav-item.no-ans .st{color:var(--no);background:var(--no-soft)}
+.nav-empty{text-align:center;color:var(--muted);font-size:13px;padding:28px 10px}
+.list-entry{margin:12px 0 4px;text-align:center}
+.list-entry button{font:inherit;font-size:13px;font-weight:700;color:var(--brand);background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:11px;padding:10px 16px;cursor:pointer;width:100%}
+.list-entry button:hover{filter:brightness(.97)}
+.pin-btn{font:inherit;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:5px 9px;cursor:pointer;white-space:nowrap}
+.pin-btn.on{color:var(--brand);border-color:var(--brand);background:var(--brand-soft)}
+body.pin-nav .sheet-mask{background:transparent;pointer-events:none;justify-content:flex-end;align-items:stretch}
+body.pin-nav .sheet{pointer-events:auto;box-shadow:-6px 0 24px rgba(0,0,0,.10);border-radius:0;border-left:1px solid var(--line);animation:none}
+@media (min-width:960px){body.pin-nav #quiz{max-width:none}body.pin-nav #quiz .quiz-head,body.pin-nav #quiz main,body.pin-nav #quiz .feedback,body.pin-nav #quiz .list-entry{max-width:640px;margin-left:auto;margin-right:auto}}
+@media (max-width:959px){body.pin-nav .sheet-mask{background:rgba(15,23,42,.45);pointer-events:auto}body.pin-nav .sheet{width:min(430px,94vw);border-radius:18px 0 0 18px}}
 @media (max-width:480px){.grid{grid-template-columns:repeat(6,1fr)}
   #app{padding:0 16px 32px}
   .card{padding:22px 18px 16px}
@@ -196,14 +233,14 @@ details.det .tag{font-size:11px;font-weight:700;color:var(--brand);background:va
     <div class="sec-title"><h2>按章练习</h2><em>点一行只刷这一章</em></div>
     <div class="ch-list" id="chList"></div>
 
-    <p class="foot-note">进度只保存在这台设备的浏览器里 · 答题时点顶部进度数字可随时跳到任意一题 · 键盘 A-D 选择，Enter 下一题</p>
+    <p class="foot-note">进度只保存在这台设备的浏览器里 · 答题时点「题目列表」或顶部进度数字，可随时切换到任意一题 · 键盘 A-D 选择，Enter 下一题</p>
   </section>
 
 <section id="quiz" class="view hidden">
     <header class="quiz-head">
       <button class="icon-btn" id="btnBack" title="返回首页">←</button>
       <div class="pbar"><i id="pbarFill"></i></div>
-      <button class="icon-btn" id="counter" title="点此打开题目导航，随时跳转到任意一题" style="width:auto;padding:0 11px;font-family:inherit;font-size:12.5px;font-weight:750;white-space:nowrap">1 / 282</button>
+      <button class="icon-btn" id="counter" title="点此打开题目列表，随时跳转到任意一题" style="width:auto;padding:0 11px;font-family:inherit;font-size:12.5px;font-weight:750;white-space:nowrap">1 / 282</button>
     </header>
 
     <main class="card">
@@ -217,6 +254,7 @@ details.det .tag{font-size:11px;font-weight:700;color:var(--brand);background:va
     </main>
 
     <section class="feedback" id="feedback"></section>
+    <div class="list-entry"><button id="btnNavList">☰ 题目列表 · 直接切换到任意一题</button></div>
   </section>
 
   
@@ -345,14 +383,27 @@ Writer: P(rwmutex); 写文件; V(rwmutex);</pre>
 
 <div class="sheet-mask hidden" id="navMask">
     <div class="sheet">
-      <div class="sheet-head"><b>题目导航 · <span id="navLabel"></span></b><button class="icon-btn" id="btnNavClose" title="关闭">✕</button></div>
+      <div class="sheet-head"><b>题目列表 · <span id="navLabel"></span></b><div style="display:flex;gap:6px;align-items:center">
+        <button class="pin-btn" id="btnNavPin" title="宽屏下固定在右侧，边看列表边答题">📌 固定</button>
+        <button class="icon-btn" id="btnNavClose" title="关闭">✕</button></div></div>
+      <div class="nav-tools">
+        <button class="nav-tab on" id="tabList">列表</button>
+        <button class="nav-tab" id="tabGrid">题号总览</button>
+        <input class="nav-search" id="navSearch" type="search" placeholder="搜题干关键词…" autocomplete="off">
+      </div>
+      <div class="nav-filter" id="navFilter">
+        <button class="on" data-f="all">全部</button>
+        <button data-f="todo">未答</button>
+        <button data-f="wrong">错题</button>
+      </div>
       <div class="sheet-legend">
         <span><i style="background:var(--brand)"></i>当前题</span>
         <span><i style="background:var(--ok)"></i>已答对</span>
         <span><i style="background:var(--no)"></i>已答错</span>
         <span><i style="background:var(--line)"></i>未作答</span>
       </div>
-      <div class="grid" id="navGrid"></div>
+      <div class="nav-list" id="navList"></div>
+      <div class="grid hidden" id="navGrid"></div>
       <div class="sheet-actions">
         <button class="btn ghost" id="btnNavUnseen">跳到第一道未答题</button>
         <button class="btn ghost" id="btnNavAnswer">看本题答案</button>
@@ -392,6 +443,7 @@ Writer: P(rwmutex); 写文件; V(rwmutex);</pre>
   function $(id){ return document.getElementById(id); }
   var raf = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : function(f){ setTimeout(f, 16); };
   function show(v){
+    if(v !== "quiz" && typeof forceCloseNav === "function") forceCloseNav();
     ["home","quiz","result","big"].forEach(function(k){ $(k).classList.toggle("hidden", k !== v); });
     window.scrollTo(0,0);
   }
@@ -675,24 +727,57 @@ Writer: P(rwmutex); 写文件; V(rwmutex);</pre>
     show("result");
   }
 
-  /* ---------- 题目导航（随时跳到任意一题） ---------- */
+  /* ---------- 题目列表（随时点任意一题直接切换） ---------- */
+  var NV = {view:"list", filter:"all", q:"", pin:false};
+  function navVisible(){ return NV.pin || !$("navMask").classList.contains("hidden"); }
   function openNav(){
     if(!S || $("quiz").classList.contains("hidden")) return;
-    $("navLabel").textContent = S.label + " · " + S.ids.length + " 题";
-    var grid = $("navGrid");
-    grid.innerHTML = "";
-    S.ids.forEach(function(id, idx){
-      var r = S.results[id];
-      var b = document.createElement("button");
-      b.className = "num" + (idx === S.i ? " cur" : "") + (r ? (r.ok ? " ok" : " no") : "");
-      b.textContent = idx + 1;
-      b.title = "第 " + (idx + 1) + " 题" + (r ? (r.ok ? " · 已答对" : " · 已答错") : " · 未作答");
-      b.onclick = function(){ goto(idx); };
-      grid.appendChild(b);
-    });
+    renderNav();
     $("navMask").classList.remove("hidden");
   }
-  function closeNav(){ $("navMask").classList.add("hidden"); }
+  function closeNav(){ if(!NV.pin) $("navMask").classList.add("hidden"); }
+  function forceCloseNav(){ $("navMask").classList.add("hidden"); }
+  function renderNav(){
+    if(!S) return;
+    $("navLabel").textContent = S.label + ((S.label.indexOf(S.ids.length + "题") >= 0 || S.label.indexOf(S.ids.length + " 题") >= 0) ? "" : " · " + S.ids.length + " 题");
+    $("tabList").classList.toggle("on", NV.view === "list");
+    $("tabGrid").classList.toggle("on", NV.view === "grid");
+    $("navList").classList.toggle("hidden", NV.view !== "list");
+    $("navGrid").classList.toggle("hidden", NV.view !== "grid");
+    $("btnNavPin").classList.toggle("on", NV.pin);
+    $("btnNavPin").textContent = NV.pin ? "📌 已固定" : "📌 固定";
+    Array.prototype.forEach.call($("navFilter").children, function(b){
+      b.classList.toggle("on", b.dataset.f === NV.filter);
+    });
+    var kw = NV.q.trim().toLowerCase();
+    var list = $("navList"), grid = $("navGrid");
+    list.innerHTML = ""; grid.innerHTML = "";
+    var shown = 0;
+    S.ids.forEach(function(id, idx){
+      var r = S.results[id], q = BY_ID[id] || {};
+      if(NV.filter === "todo" && r) return;
+      if(NV.filter === "wrong" && !(r && !r.ok)) return;
+      var stem = String(q.stem || "").replace(/\s+/g, " ");
+      if(kw && stem.toLowerCase().indexOf(kw) < 0 &&
+         !(q.opts || []).some(function(o){ return String(o[1]).toLowerCase().indexOf(kw) >= 0; })) return;
+      shown++;
+      var st = r ? (r.ok ? "已答对" : "已答错") : "未作答";
+      var cls = (idx === S.i ? " cur" : "") + (r ? (r.ok ? " ok" : " no-ans") : "");
+      var b = document.createElement("button");
+      b.className = "nav-item" + cls;
+      b.innerHTML = '<span class="no">' + (idx+1) + '</span><span class="txt">' + esc(stem) +
+                    '</span><span class="st">' + st + '</span>';
+      b.onclick = function(){ goto(idx); };
+      list.appendChild(b);
+      var g = document.createElement("button");
+      g.className = "num" + (idx === S.i ? " cur" : "") + (r ? (r.ok ? " ok" : " no") : "");
+      g.textContent = idx + 1;
+      g.title = "第 " + (idx + 1) + " 题 · " + st;
+      g.onclick = function(){ goto(idx); };
+      grid.appendChild(g);
+    });
+    if(!shown) list.innerHTML = '<div class="nav-empty">没有符合条件的题目</div>';
+  }
   function goto(i){
     if(i < 0 || i >= S.ids.length) return;
     S.i = i;
@@ -700,6 +785,9 @@ Writer: P(rwmutex); 写文件; V(rwmutex);</pre>
     renderQ();
     show("quiz");
     closeNav();
+    if(navVisible()) renderNav();
+    var active = $("navList").querySelector(".nav-item.cur");
+    if(active && active.scrollIntoView) active.scrollIntoView({block:"nearest"});
     window.scrollTo({top:0, behavior:"smooth"});
   }
   function reveal(){
@@ -735,7 +823,7 @@ Writer: P(rwmutex); 写文件; V(rwmutex);</pre>
 
   document.addEventListener("keydown", function(e){
     if($("quiz").classList.contains("hidden")) return;
-    if(!$("navMask").classList.contains("hidden")){ if(e.key === "Escape") closeNav(); return; }
+    if(navVisible()){ if(e.key === "Escape"){ NV.pin = false; document.body.classList.remove("pin-nav"); forceCloseNav(); } return; }
     var k = e.key.toUpperCase();
     if(k === "ENTER" || k === " "){
       e.preventDefault();
@@ -753,8 +841,21 @@ Writer: P(rwmutex); 写文件; V(rwmutex);</pre>
   });
 
   $("counter").onclick = openNav;
-  $("btnNavClose").onclick = closeNav;
-  $("navMask").onclick = function(e){ if(e.target === $("navMask")) closeNav(); };
+  $("btnNavList").onclick = openNav;
+  $("btnNavClose").onclick = forceCloseNav;
+  $("navMask").onclick = function(e){ if(e.target === $("navMask")) forceCloseNav(); };
+  $("tabList").onclick = function(){ NV.view = "list"; renderNav(); };
+  $("tabGrid").onclick = function(){ NV.view = "grid"; renderNav(); };
+  $("navSearch").oninput = function(){ NV.q = this.value; renderNav(); };
+  $("navFilter").onclick = function(e){
+    if(e.target && e.target.dataset && e.target.dataset.f){ NV.filter = e.target.dataset.f; renderNav(); }
+  };
+  $("btnNavPin").onclick = function(){
+    NV.pin = !NV.pin;
+    document.body.classList.toggle("pin-nav", NV.pin);
+    if(NV.pin) openNav(); else $("navMask").classList.remove("hidden");
+    renderNav();
+  };
   $("btnNavUnseen").onclick = gotoUnseen;
   $("btnNavAnswer").onclick = function(){ reveal(); closeNav(); };
   $("btnBig").onclick = function(){ show("big"); };
