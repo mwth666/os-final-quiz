@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f5f1">
+<title>操作系统 150 · 刷题</title>
+<style>
+:root{
+  --bg:#f6f5f1; --card:#ffffff; --ink:#1b1b19; --muted:#8b8b84; --line:#e8e7e1;
+  --brand:#2557a7; --brand-soft:#eaf1fc; --brand-line:#bcd2f0;
+  --ok:#1a9c6e; --ok-soft:#e8f6ef; --no:#d94a4a; --no-soft:#fdecea;
+  --radius:20px;
+  --shadow:0 1px 2px rgba(24,26,24,.04), 0 10px 30px rgba(24,26,24,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#131514; --card:#1b1e1c; --ink:#ececea; --muted:#8e918c; --line:#2a2e2b;
+    --brand:#78a9ee; --brand-soft:#17243a; --brand-line:#2b4469;
+    --ok:#48c795; --ok-soft:#15291f; --no:#ec7b7b; --no-soft:#2c1a1a;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.25);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased; line-height:1.6;
+}
+#app{max-width:780px;margin:0 auto;padding:0 20px 40px;min-height:100dvh}
+.view{animation:fade .26s ease}
+.hidden{display:none!important}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* 首页 */
+.home-head{padding:50px 2px 6px}
+.brand{font-size:12px;letter-spacing:.24em;color:var(--brand);font-weight:700}
+h1{font-size:clamp(28px,7vw,36px);line-height:1.25;margin:15px 0 10px;letter-spacing:-.6px;font-weight:800}
+.sub{color:var(--muted);font-size:13.5px;margin:0;line-height:1.75}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0 20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 14px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.stat span{font-size:11.5px;color:var(--muted)}
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;margin:26px 2px 12px}
+.sec-title h2{font-size:15px;margin:0;font-weight:700}
+.sec-title em{font-style:normal;font-size:12px;color:var(--muted)}
+.ch-list{display:flex;flex-direction:column;gap:8px}
+.ch-item{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 16px;cursor:pointer;transition:.16s;box-shadow:var(--shadow)}
+.ch-item:hover{border-color:var(--brand-line);transform:translateY(-1px)}
+.ch-item .n{flex:1;min-width:0}
+.ch-item .n b{display:block;font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-item .n span{font-size:11.5px;color:var(--muted)}
+.ch-item .pct{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto;width:34px;text-align:right}
+.mini-bar{width:64px;height:4px;border-radius:99px;background:var(--line);overflow:hidden;flex:0 0 auto}
+.mini-bar i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.home-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{font-family:inherit;font-size:15.5px;font-weight:650;border-radius:15px;padding:15px 18px;border:1px solid transparent;cursor:pointer;transition:.16s;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.primary{background:var(--brand);color:#fff;flex:1 1 100%;box-shadow:0 6px 18px rgba(37,87,167,.22)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;filter:grayscale(.5)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);flex:1}
+.btn.wide{flex:1 1 100%}
+.btn.ghost:hover{border-color:var(--brand-line);color:var(--brand)}
+.foot-note{text-align:center;color:var(--muted);font-size:11.5px;margin-top:26px}
+
+/* 答题 */
+.quiz-head{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:12px;padding:14px 0 12px;background:linear-gradient(var(--bg) 74%,transparent)}
+.icon-btn{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;font-size:16px;flex:0 0 auto;font-family:inherit}
+.icon-btn:hover{border-color:var(--brand-line)}
+.pbar{flex:1;height:4px;border-radius:99px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.counter{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px 20px;box-shadow:var(--shadow);margin-bottom:14px}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--brand-soft);color:var(--brand)}
+.pill.multi{background:rgba(190,140,60,.13);color:#a97a37}
+@media (prefers-color-scheme: dark){.pill.multi{color:#d8a45f}}
+.chname{font-size:11.5px;color:var(--muted)}
+.stem{font-size:clamp(17px,4.4vw,20px);line-height:1.72;font-weight:650;letter-spacing:.1px;margin:14px 0 20px;word-break:break-word}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;gap:13px;align-items:flex-start;width:100%;text-align:left;background:var(--card);color:inherit;
+  border:1.5px solid var(--line);border-radius:15px;padding:14px 15px;cursor:pointer;font-family:inherit;
+  font-size:15.5px;line-height:1.65;transition:border-color .15s,background .15s,transform .15s;word-break:break-word}
+.opt:hover:not(.locked){border-color:var(--brand-line);transform:translateY(-1px)}
+.opt .k{flex:0 0 25px;height:25px;border-radius:8px;background:var(--bg);color:var(--muted);display:grid;place-items:center;font-size:12.5px;font-weight:800;transition:.15s;margin-top:1px}
+.opt.selected{border-color:var(--brand);background:var(--brand-soft)}
+.opt.selected .k{background:var(--brand);color:#fff}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.correct .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--no);background:var(--no-soft)}
+.opt.wrong .k{background:var(--no);color:#fff}
+.opt.locked{cursor:default}
+.opt.dim{opacity:.5}
+.actions{display:flex;gap:10px;margin-top:16px;min-height:52px;align-items:center}
+.actions .btn{width:100%}
+
+/* 反馈 */
+.feedback{display:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow);margin-bottom:20px}
+.feedback.show{display:block;animation:rise .3s cubic-bezier(.2,.7,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fb-head{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;margin-bottom:4px}
+.fb-icon{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;flex:0 0 auto;font-weight:700}
+.fb-ok .fb-icon{background:var(--ok)}
+.fb-ok .fb-head{color:var(--ok)}
+.fb-no .fb-icon{background:var(--no)}
+.fb-no .fb-head{color:var(--no)}
+.fb-mid .fb-icon{background:var(--brand)}
+.fb-mid .fb-head{color:var(--brand)}
+.fb-ans{font-size:13.5px;color:var(--muted);margin:4px 0 14px}
+.fb-ans b{color:var(--ink);font-weight:750;letter-spacing:.08em}
+.kp{border-top:1px solid var(--line);padding-top:14px}
+.kp h4{margin:0 0 7px;font-size:14px;font-weight:750;color:var(--brand)}
+.kp p{margin:0;font-size:14px;line-height:1.8}
+.kp .warn{margin-top:10px;font-size:13.5px;line-height:1.72;color:#96661c;background:rgba(190,140,60,.11);border-radius:10px;padding:9px 12px}
+@media (prefers-color-scheme: dark){.kp .warn{color:#d8a45f}}
+
+/* 结果 */
+.result-wrap{padding-top:44px;text-align:center}
+.ring{width:150px;height:150px;margin:0 auto 4px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .val b{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1}
+.ring .val span{font-size:11.5px;color:var(--muted);margin-top:5px}
+.result-wrap h2{font-size:22px;margin:16px 0 6px;font-weight:800}
+.result-wrap p{color:var(--muted);font-size:13.5px;margin:0}
+.wrong-list{margin:24px 0 0;display:flex;flex-direction:column;gap:8px}
+.wrong-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;box-shadow:var(--shadow);text-align:left}
+.wrong-item .t{font-size:13.5px;line-height:1.62;margin-bottom:7px}
+.wrong-item .a{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.wrong-item .a b{color:var(--no);font-weight:700}
+.wrong-item .a em{font-style:normal;color:var(--ok);font-weight:700}
+.wrong-item .a i{font-style:normal;color:var(--muted)}
+/* 大题速记 */
+.big-list{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+details.det{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 15px;box-shadow:var(--shadow)}
+details.det summary{cursor:pointer;font-weight:700;font-size:14px;line-height:1.55;list-style:none;display:flex;align-items:flex-start;gap:8px}
+details.det summary::-webkit-details-marker{display:none}
+details.det summary::before{content:"＋";color:var(--brand);font-weight:800;flex:0 0 auto}
+details.det[open] summary::before{content:"－"}
+details.det .body{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.75}
+details.det .body p{margin:5px 0}
+details.det .body code,.det pre{background:var(--bg);border:1px solid var(--line);border-radius:6px}
+details.det pre{padding:9px 11px;overflow:auto;font:12.5px/1.6 Consolas,"Courier New",monospace;white-space:pre-wrap;margin:7px 0}
+details.det .tag{font-size:11px;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:2px 8px;border-radius:99px;white-space:nowrap}
+/* 题目导航面板 */
+.sheet-mask{position:fixed;inset:0;z-index:30;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:780px;background:var(--card);border-radius:20px 20px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));max-height:80dvh;display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(0,0,0,.12);animation:rise .25s cubic-bezier(.2,.7,.3,1)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sheet-head b{font-size:15px}
+.sheet-legend{display:flex;gap:13px;font-size:11.5px;color:var(--muted);margin-bottom:10px;flex-wrap:wrap}
+.sheet-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;overflow:auto;padding:2px 1px 8px}
+.num{aspect-ratio:1;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);font:700 12.5px/1 inherit;cursor:pointer;display:grid;place-items:center;transition:.12s}
+.num:hover{transform:translateY(-1px);border-color:var(--brand-line)}
+.num.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.num.no{background:var(--no-soft);border-color:var(--no);color:var(--no)}
+.num.cur{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft);color:var(--brand)}
+.sheet-actions{display:flex;gap:9px;margin-top:10px}
+.sheet-actions .btn{font-size:13.5px;padding:12px 14px}
+.link-btn{background:none;border:none;color:var(--brand);font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;padding:6px 8px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px;flex:0 0 auto;align-self:center}
+@media (max-width:480px){.grid{grid-template-columns:repeat(6,1fr)}
+  #app{padding:0 16px 32px}
+  .card{padding:22px 18px 16px}
+  .opt{font-size:15px;padding:13px 14px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section id="home" class="view">
+    <header class="home-head">
+      <div class="brand">OS · CH4–CH8</div>
+      <h1>今天刷几道？</h1>
+      <p class="sub">操作系统原理 · 期末考试题库（ch4～ch8）<br>单选 125 · 多选 25 · 含 2025 年下 A 卷真题，每题带考点与易错提示</p>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><b id="stDone">0</b><span>已刷题数</span></div>
+      <div class="stat"><b id="stRate">—</b><span>正确率</span></div>
+      <div class="stat"><b id="stWrong">0</b><span>错题待复习</span></div>
+    </div>
+
+    <div class="home-actions">
+      <button class="btn primary" id="btnStart">开始刷题 · 全部 150</button>
+      <button class="btn ghost" id="btnResume" style="display:none">继续上次</button>
+      <button class="btn ghost" id="btnWrong">错题重刷</button>
+      <button class="btn ghost" id="btnRandom">随机 10 题</button>
+      <button class="btn ghost wide" id="btnBig">大题速记 · 分析题 / 设计题 / PV 模板</button>
+    </div>
+
+    <div class="sec-title"><h2>按章练习</h2><em>点一行只刷这一章</em></div>
+    <div class="ch-list" id="chList"></div>
+
+    <p class="foot-note">进度只保存在这台设备的浏览器里 · 答题时点顶部进度数字可随时跳到任意一题 · 键盘 A-D 选择，Enter 下一题</p>
+  </section>
+
+<section id="quiz" class="view hidden">
+    <header class="quiz-head">
+      <button class="icon-btn" id="btnBack" title="返回首页">←</button>
+      <div class="pbar"><i id="pbarFill"></i></div>
+      <button class="icon-btn" id="counter" title="点此打开题目导航，随时跳转到任意一题" style="width:auto;padding:0 11px;font-family:inherit;font-size:12.5px;font-weight:750;white-space:nowrap">1 / 150</button>
+    </header>
+
+    <main class="card">
+      <div class="meta">
+        <span class="pill" id="qType">单选</span>
+        <span class="chname" id="qCh">导论</span>
+      </div>
+      <h2 class="stem" id="qStem"></h2>
+      <div class="opts" id="qOpts"></div>
+      <div class="actions" id="qActions"></div>
+    </main>
+
+    <section class="feedback" id="feedback"></section>
+  </section>
+
+  
+<section id="result" class="view hidden">
+    <div class="result-wrap">
+      <div class="ring">
+        <svg width="150" height="150" viewBox="0 0 150 150">
+          <circle cx="75" cy="75" r="65" fill="none" stroke="var(--line)" stroke-width="9"/>
+          <circle id="ringArc" cx="75" cy="75" r="65" fill="none" stroke="var(--brand)" stroke-width="9"
+                  stroke-linecap="round" stroke-dasharray="408.4" stroke-dashoffset="408.4"
+                  style="transition:stroke-dashoffset .8s cubic-bezier(.3,.8,.3,1)"/>
+        </svg>
+        <div class="val"><b id="rsRate">0%</b><span>正确率</span></div>
+      </div>
+      <h2 id="rsTitle">这一轮结束</h2>
+      <p id="rsSub">共 0 题</p>
+    </div>
+
+    <div class="wrong-list" id="rsWrong"></div>
+
+    <div class="home-actions" style="margin-top:22px">
+      <button class="btn primary" id="btnRetryWrong">只刷这一轮的错题</button>
+      <button class="btn ghost" id="btnHome2">回首页</button>
+    </div>
+  </section>
+
+  <section id="big" class="view hidden">
+    <header class="quiz-head">
+      <button class="icon-btn" id="btnBigBack" title="返回首页">←</button>
+      <div style="flex:1;font-weight:750;font-size:15px">大题速记</div>
+    </header>
+    <p class="sub" style="margin:0 2px 4px">2025 年下 A 卷 3 道分析题 + 3 道设计题要点，以及进程同步 PV 模板。点开看答题步骤。</p>
+    <div class="big-list">
+      <details class="det"><summary><span class="tag">分析题 1</span><span>单缓冲 vs 双缓冲：T=100µs、M=50µs、C=200µs，共 10 个数据</span></summary><div class="body">
+        <p>单缓冲：<code>100+50+(200+50)×9+200 = 2600µs</code>；双缓冲同样 <code>2600µs</code>，<b>无改善</b>。</p>
+        <p>原因：<code>T+M = 150µs &lt; C = 200µs</code>，瓶颈在计算，输入可提前完成，双缓冲的并行优势体现不出来。只有当 <code>T+M &gt; C</code> 时双缓冲才缩短总时间。</p>
+        <p>通式：单缓冲每块 <code>Max(C,T)+M</code>；双缓冲忽略 M 时约 <code>Max(C,T)</code>。</p>
+      </div></details>
+
+      <details class="det"><summary><span class="tag">分析题 2</span><span>SCAN 与 SSTF：磁头 90 向增大方向，请求 43,50,37,18,80,150,140,48,174</span></summary><div class="body">
+        <p><b>SCAN</b> 次序：140→150→174→80→50→48→43→37→18，总移动 <code>50+10+24+94+30+2+5+6+19 = 240</code> 道。</p>
+        <p><b>SSTF</b> 次序：80→50→48→43→37→18→140→150→174，总移动 <code>10+30+2+5+6+19+122+10+24 = 228</code> 道。</p>
+        <p>比较：SCAN 沿一个方向处理完再反向，<b>无饥饿</b>，平均寻道略高；SSTF 每次就近服务，移动量较小，但远处请求可能<b>饥饿</b>。</p>
+      </div></details>
+
+      <details class="det"><summary><span class="tag">分析题 3</span><span>请求分页地址变换：64KB、4KB 页、3 个物理块，访问 21FBH / 2134H / A711H</span></summary><div class="body">
+        <p>页表：0→块5，1→块2，2→块6；进程最多 6 页（0～5）。</p>
+        <p><code>21FBH</code>、<code>2134H</code> 页号均为 2，对应块 6 → 物理地址 <code>61FBH</code>（25083）、<code>6134H</code>（24884）；均不缺页，FIFO 与 LRU 结果相同。</p>
+        <p><code>A711H</code> 页号 A=10 ≥ 6 → <b>越界中断</b>（不是缺页置换！）。</p>
+      </div></details>
+
+      <details class="det"><summary><span class="tag">设计题 1</span><span>混合索引：直接 20、一级 5、二级 5，盘块/索引块 512B，盘块号 4B</span></summary><div class="body">
+        <p>每索引块可存 <code>512/4 = 128</code> 个盘块号。</p>
+        <p>（1）1023B → <b>2 个数据块</b>（512+511）。</p>
+        <p>（2）125KB = 128000B → <code>128000/512 = 250</code> 个数据块；直接 20 个不够，用 <b>2 个一级索引块</b>（可索引 256 块）→ 共 <code>250+2 = 252</code> 个盘块（不含 FCB）。</p>
+        <p>易错：问「需要多少盘块」时，必须把索引块一并计入。</p>
+      </div></details>
+
+      <details class="det"><summary><span class="tag">设计题 2</span><span>C1 / C2 / C3 三进程双缓冲区同步（PV 代码）</span></summary><div class="body">
+        <pre>semaphore empty_A = 1, full_A = 0, empty_B = 1, full_B = 0;
+
+C1: while(1){ P(empty_A); 写A; V(full_A); }
+C2: while(1){
+      P(full_A); 从A读一个分组; V(empty_A);  // 读完立即释放 A
+      计算;
+      P(empty_B); 结果写入B; V(full_B);      // 写 B 前才申请 B 空
+    }
+C3: while(1){ P(full_B); 从B取数据; V(empty_B); 输出; }</pre>
+        <p>易错：C2 不能先 <code>P(empty_B)</code> 再 <code>P(full_A)</code>，也不能把 <code>V(empty_A)</code> 放到写 B 之后，否则降低并发度或造成死锁。</p>
+      </div></details>
+
+      <details class="det"><summary><span class="tag">设计题 3</span><span>破坏环路等待解决哲学家进餐死锁</span></summary><div class="body">
+        <pre>semaphore chopstick[5] = {1,1,1,1,1};
+// 前 4 位先左后右；最后一位先右后左，打破环路等待
+Pi (i = 0,1,2,3): P(chopstick[i]); P(chopstick[i+1]);
+                  eat();
+                  V(chopstick[i]); V(chopstick[i+1]);
+P4: P(chopstick[0]); P(chopstick[4]);
+    eat();
+    V(chopstick[0]); V(chopstick[4]);</pre>
+        <p>其它可行写法：按筷子编号从小到大拿；或设 <code>mutex = 4</code> 限制最多 4 人同时进餐。</p>
+      </div></details>
+
+      <details class="det"><summary><span class="tag">预备模板</span><span>生产者-消费者 / 读者-写者 PV 模板</span></summary><div class="body">
+        <pre>// 单缓冲区：P1 写入，P2 取出处理
+semaphore empty = 1, full = 0;
+P1: while(1){ P(empty); 写缓冲; V(full); }
+P2: while(1){ P(full); 取缓冲; V(empty); 处理; }
+
+// 读者-写者
+semaphore rwmutex = 1, mutex = 1; int readcount = 0;
+Reader: P(mutex); if(++readcount == 1) P(rwmutex); V(mutex);
+        读文件;
+        P(mutex); if(--readcount == 0) V(rwmutex); V(mutex);
+Writer: P(rwmutex); 写文件; V(rwmutex);</pre>
+        <p>答题三步：① 定义信号量并写清含义与初值 → ② 写各进程 P/V 伪代码 → ③ 检查同步顺序、互斥与无死锁。同步信号量初值看 empty/full，互斥信号量一般为 1。</p>
+      </div></details>
+    </div>
+    <div class="home-actions" style="margin-top:20px">
+      <button class="btn primary" id="btnBigHome">回首页</button>
+    </div>
+  </section>
+
+</div>
+
+<div class="sheet-mask hidden" id="navMask">
+    <div class="sheet">
+      <div class="sheet-head"><b>题目导航 · <span id="navLabel"></span></b><button class="icon-btn" id="btnNavClose" title="关闭">✕</button></div>
+      <div class="sheet-legend">
+        <span><i style="background:var(--brand)"></i>当前题</span>
+        <span><i style="background:var(--ok)"></i>已答对</span>
+        <span><i style="background:var(--no)"></i>已答错</span>
+        <span><i style="background:var(--line)"></i>未作答</span>
+      </div>
+      <div class="grid" id="navGrid"></div>
+      <div class="sheet-actions">
+        <button class="btn ghost" id="btnNavUnseen">跳到第一道未答题</button>
+        <button class="btn ghost" id="btnNavAnswer">看本题答案</button>
+      </div>
+    </div>
+  </div>
+
+<script>const DATA = {"meta":{"title":"操作系统 150","total":150},"chapters":[{"key":"ch4","name":"ch4 存储器管理","count":35},{"key":"ch5","name":"ch5 虚拟存储器","count":33},{"key":"ch6","name":"ch6 输入输出系统","count":34},{"key":"ch7","name":"ch7 文件系统","count":25},{"key":"ch8","name":"ch8 磁盘存储器管理","count":23}],"questions":[{"id":1,"no":1,"ch":"ch4","type":"single","stem":"【2025 A卷·4】相同大小的空闲区组织在相同队列中的方法是（ ）。","opts":[["A","伙伴系统"],["B","最佳适应算法"],["C","最差适应算法"],["D","首次适应算法"]],"ans":"A","kp":"伙伴系统","desc":"伙伴系统把所有空闲分区按 2^k 大小分类，相同大小的空闲区放在同一条链（队列）中；分配时逐级二等分，回收时与伙伴合并。","warn":"FF/NF/BF/WF 是按地址或容量排序顺序搜索，不是按大小分队列。"},{"id":2,"no":2,"ch":"ch4","type":"single","stem":"【2025 A卷·8】内存管理中，内碎片是指（ ）。","opts":[["A","存储分配完后所剩的空闲区"],["B","空闲区中没有被使用的存储区"],["C","分配给进程，但不能被使用的存储区"],["D","空闲区中因过小而无法分配的存储区"]],"ans":"C","kp":"内碎片与外碎片","desc":"内碎片是已分配给进程但进程用不到的空间（如分页最后一页的剩余部分、固定分区内部浪费）；外碎片是分散在空闲区中因过小而无法分配的空间。","warn":"D 描述的是外碎片；分页有内碎片无外碎片，分段有外碎片无内碎片。"},{"id":3,"no":3,"ch":"ch4","type":"single","stem":"【2025 A卷·9】请求式分页虚拟存储器系统中，不需要进行（ ）。","opts":[["A","存储保护"],["B","页面置换"],["C","地址映射"],["D","碎片整理"]],"ans":"D","kp":"请求分页的特点","desc":"请求分页把内存划分为等大物理块并离散分配，不存在外部碎片，因此不需要碎片整理（紧凑）；但需要存储保护、地址映射和页面置换。","warn":"紧凑（碎片整理）是连续分配中解决外碎片的方法，需要配合动态重定位。"},{"id":4,"no":4,"ch":"ch4","type":"single","stem":"【2025 A卷·10】分页内存管理方式中可能会发生（ ）中断。","opts":[["A","页内偏移越界"],["B","页号越界"],["C","链表越界"],["D","数组越界"]],"ans":"B","kp":"分页地址变换","desc":"地址变换时先比较页号与页表长度，页号 ≥ 页表长度即产生页号越界中断；页内偏移由页大小自然限定，不会越界。","warn":"分页只做页号越界检查；分段要做段号和段内地址两次越界检查。"},{"id":5,"no":5,"ch":"ch4","type":"single","stem":"【2025 A卷·13】有快表的段页式存储管理系统中，对于某一逻辑地址访存次数最少为（ ）次。","opts":[["A","0"],["B","1"],["C","2"],["D","3"]],"ans":"B","kp":"段页式访存次数","desc":"段页式无快表时需 3 次访存（段表→页表→数据）；有快表且命中时可直接得到物理块号，只需 1 次访存取数据。","warn":"注意题目问的是「最少」，即快表命中的情形。"},{"id":6,"no":6,"ch":"ch4","type":"single","stem":"【2025 A卷·18】段页式存储管理系统中的分页是由（ ）完成的。","opts":[["A","用户"],["B","系统"],["C","系统和用户"],["D","不确定"]],"ans":"B","kp":"段页式地址结构","desc":"段页式先分段、再把每段分页，分页对用户透明，完全由系统完成；用户按段（二维地址）感知程序。","warn":"分段体现用户逻辑需求，分页是系统为离散分配而做的。"},{"id":7,"no":7,"ch":"ch4","type":"single","stem":"采用动态运行时装入时，重定位寄存器内容为 10000，某指令的相对地址为 2500，其物理地址是（ ）。","opts":[["A","7500"],["B","10000"],["C","12500"],["D","2500"]],"ans":"C","kp":"动态重定位","desc":"物理地址 = 重定位寄存器值 + 相对地址 = 10000 + 2500 = 12500。","warn":"是加法不是减法；动态重定位使程序可在内存中移动。"},{"id":8,"no":8,"ch":"ch4","type":"single","stem":"运行到需要某个模块时才把它链接装入内存，这种链接方式的主要优点是（ ）。","opts":[["A","编译时即可确定绝对地址"],["B","加快装入过程、节省内存空间"],["C","便于对目标模块进行固定分区"],["D","不需要重定位寄存器"]],"ans":"B","kp":"运行时动态链接","desc":"运行时动态链接只在用到某模块时才调入并链接，未用模块不占内存，故装入快、节省内存。","warn":"静态链接运行前链成整体，不便于更新与共享；装入时动态链接便于版本更新和共享。"},{"id":9,"no":9,"ch":"ch4","type":"single","stem":"静态可重定位装入方式的主要特点是（ ）。","opts":[["A","装入后可在内存中任意移动"],["B","编译时即产生绝对地址"],["C","装入时一次完成相对地址到绝对地址的转换，装入后不能移动"],["D","运行时借助重定位寄存器转换"]],"ans":"C","kp":"三种装入方式","desc":"静态可重定位装入在装入时一次性完成地址变换，适用于多道程序环境，但需连续空间且装入后不能移动。","warn":"A、D 是动态运行时装入；B 是绝对装入（单道程序环境）。"},{"id":10,"no":10,"ch":"ch4","type":"single","stem":"单一连续分配方式通常采用的链接与装入方式是（ ）。","opts":[["A","静态链接和绝对装入"],["B","运行时动态链接和动态装入"],["C","装入时动态链接和静态重定位"],["D","动态链接和分页装入"]],"ans":"A","kp":"单一连续分配","desc":"单一连续分配中用户区被一道作业独占，采用静态链接和绝对装入，保护简单，仅适用于单用户单任务 OS。","warn":"动态重定位与紧凑、多道程序环境相关。"},{"id":11,"no":11,"ch":"ch4","type":"single","stem":"固定分区分配中用于记录各分区号、大小、始址和状态的数据结构是（ ）。","opts":[["A","空闲分区链"],["B","分区说明表"],["C","逻辑设备表"],["D","页表"]],"ans":"B","kp":"固定分区分配","desc":"固定分区使用分区说明表记录分区号、大小、始址、状态；动态分区使用空闲分区表或空闲分区链。","warn":"别把固定分区的「分区说明表」和动态分区的「空闲分区表」混了。"},{"id":12,"no":12,"ch":"ch4","type":"single","stem":"首次适应算法（FF）中，空闲分区按（ ）排列。","opts":[["A","容量递增"],["B","容量递减"],["C","地址递增"],["D","访问频率递减"]],"ans":"C","kp":"顺序搜索分配算法","desc":"FF 按地址递增排列，从头查找第一个能满足的分区，优先利用低地址、查找快，利于大作业，但低地址易产生碎片。","warn":"BF 按容量递增、WF 按容量递减、NF 在 FF 基础上加循环起始指针。"},{"id":13,"no":13,"ch":"ch4","type":"single","stem":"按容量递增排列空闲区、每次找能满足要求的最小分区的算法，宏观上最容易产生（ ）。","opts":[["A","大空闲区"],["B","难以利用的小碎片"],["C","内部碎片"],["D","页表项浪费"]],"ans":"B","kp":"最佳适应算法 BF","desc":"BF 微观上最佳（最贴合需求），但每次都切走最小可用块，宏观上最容易留下大量难以利用的小外部碎片。","warn":"这是选择题高频易错点：BF 名字「最佳」但碎片问题最严重。"},{"id":14,"no":14,"ch":"ch4","type":"single","stem":"循环首次适应算法（NF）相比首次适应（FF）的缺点是（ ）。","opts":[["A","查找开销明显增大"],["B","低地址碎片更多"],["C","空闲区利用过于均匀，不利于大作业分配"],["D","必须按容量递减排序"]],"ans":"C","kp":"循环首次适应 NF","desc":"NF 从上一次查找结束处继续循环查找，使空闲区使用均匀、减少查找开销，但大分区容易被切碎，不利于大作业。","warn":"FF 利于大作业；NF 不利于大作业，两者恰好常一起考。"},{"id":15,"no":15,"ch":"ch4","type":"single","stem":"最坏适应算法（WF）的空闲区排队顺序是（ ）。","opts":[["A","地址递增"],["B","容量递增"],["C","容量递减"],["D","按分区号循环"]],"ans":"C","kp":"最坏适应算法 WF","desc":"WF 按容量递减排序，每次选最大的空闲区分配，不易留下小碎片、查找效率高，但会很快耗尽大空闲区。","warn":"WF「最坏」是相对于保留大分区而言，不易产生难以利用的小碎片。"},{"id":16,"no":16,"ch":"ch4","type":"single","stem":"快速适应算法为每个容量分类的空闲区设一条链表，分配时取能容纳的最小类中第一块且（ ）。","opts":[["A","必须二等分"],["B","不进行分割"],["C","必须紧凑"],["D","按页号排序"]],"ans":"B","kp":"快速适应算法","desc":"快速适应按容量分类（2K、4K、8K…）+ 管理索引表，分配时不分割，查找快；缺点是回收合并复杂、有空间浪费。","warn":"不分割类似固定分区，与伙伴系统「逐级二等分」形成对照。"},{"id":17,"no":17,"ch":"ch4","type":"single","stem":"伙伴系统回收时，两个空闲块能够合并的必要条件不包括（ ）。","opts":[["A","大小相同（均为 2^i）"],["B","地址相邻"],["C","低地址块起始地址为 2^(i+1) 的倍数"],["D","两个块来自同一进程"]],"ans":"D","kp":"伙伴系统合并条件","desc":"伙伴合并只看大小相同、地址相邻、低地址块起始地址是 2^(i+1) 的倍数，与来自哪个进程无关。","warn":"三个条件要记全，常以「不包括」形式出选择题。"},{"id":18,"no":18,"ch":"ch4","type":"single","stem":"动态可重定位分区分配中，解决外部碎片的「紧凑」必须配合（ ）。","opts":[["A","静态链接"],["B","动态重定位"],["C","快表"],["D","对换区"]],"ans":"B","kp":"紧凑与动态重定位","desc":"紧凑通过移动作业把分散小空闲区拼成大分区，移动后程序地址改变，必须借助动态重定位（重定位寄存器）修正地址。","warn":"静态重定位装入后不能移动，无法配合紧凑。"},{"id":19,"no":19,"ch":"ch4","type":"single","stem":"关于对换空间管理，下列说法正确的是（ ）。","opts":[["A","文件区以访问速度第一，采用连续分配"],["B","对换区以空间利用率第一，采用离散分配"],["C","文件区以空间利用率第一采用离散分配，对换区以访问速度第一采用连续分配"],["D","两者都只能采用分页离散分配"]],"ans":"C","kp":"文件区与对换区","desc":"文件区访问频率低，目标是空间利用率第一，采用离散分配；对换区存放换出进程、访问频繁，目标是访问速度第一，采用连续分配。","warn":"文件区＝利用率优先＋离散；对换区＝速度优先＋连续，别记反。"},{"id":20,"no":20,"ch":"ch4","type":"single","stem":"把整个进程换出到外存、换入内存，属于（ ）。","opts":[["A","高级调度"],["B","中级调度"],["C","低级调度"],["D","作业调度"]],"ans":"B","kp":"进程对换与中级调度","desc":"进程整体对换（交换）属于中级调度，用于提高内存利用率和并发度；页面/分段对换是虚拟存储的基础。","warn":"高级调度=作业调度；低级调度=进程调度。"},{"id":21,"no":21,"ch":"ch4","type":"single","stem":"页大小为 1KB，逻辑地址为 2170B，则其页号和页内偏移分别是（ ）。","opts":[["A","页号 1，偏移 1146"],["B","页号 2，偏移 122"],["C","页号 2，偏移 2170"],["D","页号 3，偏移 122"]],"ans":"B","kp":"分页地址换算","desc":"页号 = INT(2170/1024) = 2；页内偏移 = 2170 MOD 1024 = 122。物理地址 = 块号×1024 + 122。","warn":"页内偏移必须小于页大小，先排除偏移 ≥ 1024 的选项。"},{"id":22,"no":22,"ch":"ch4","type":"single","stem":"快表检索 20ns、内存访问 100ns、快表命中率 80%，则有效访问时间 EAT 为（ ）。","opts":[["A","112ns"],["B","120ns"],["C","136ns"],["D","140ns"]],"ans":"D","kp":"快表与有效访问时间","desc":"命中：(20+100)×0.8 = 96ns；未命中：(20+100+100)×0.2 = 44ns；合计 140ns。","warn":"未命中要访问两次内存（先查页表，再取数据），别只加一次 100ns。"},{"id":23,"no":23,"ch":"ch4","type":"single","stem":"引入两级或多级页表的主要目的是（ ）。","opts":[["A","加快地址变换速度"],["B","减少缺页中断次数"],["C","减少页表所占的连续内存空间"],["D","提高快表命中率"]],"ans":"C","kp":"多级页表","desc":"把页表再分页并离散存放，避免为每个进程分配很大的连续页表空间；地址变换反而多了一次访存，不会减少缺页。","warn":"这是高频陷阱：多级页表解决「空间」问题，不是「速度」问题。"},{"id":24,"no":24,"ch":"ch4","type":"single","stem":"关于反置页表，下列说法正确的是（ ）。","opts":[["A","按页号排序，表项存物理块号"],["B","为每个物理块设一个表项，表项内容为页号与进程标识符 pid"],["C","每个进程一张反置页表"],["D","只能用于分段系统"]],"ans":"B","kp":"反置页表","desc":"反置页表按物理块号排序、全系统一张，每个物理块一个表项，内容为 (pid, 页号)；用 (pid, 页号) 检索，表项序号即物理块号。","warn":"普通页表按页号排序；反置页表按物理块号排序，表项数随内存大小而非进程数增长。"},{"id":25,"no":25,"ch":"ch4","type":"single","stem":"分段存储管理系统的逻辑地址空间是（ ）。","opts":[["A","一维的，由页号和页内地址组成"],["B","二维的，由段号和段内地址组成"],["C","三维的，由段号、页号、页内地址组成"],["D","一维的，由基址和限长组成"]],"ans":"B","kp":"分段地址结构","desc":"分段按逻辑关系划分为若干段，每段从 0 编址、段内连续、段长不等，逻辑地址为 (段号, 段内地址)，是二维的。","warn":"分页是一维；段页式是三维 (段号, 段内页号, 页内地址)。"},{"id":26,"no":26,"ch":"ch4","type":"single","stem":"下列哪一项不是引入分段存储管理的主要目的？（ ）","opts":[["A","方便编程"],["B","信息共享与信息保护"],["C","动态链接与动态增长"],["D","消除内部碎片并减少页表项数"]],"ans":"D","kp":"分段引入动机","desc":"分段为满足用户的编程、共享、保护、动态链接、动态增长需求；分段有外碎片，且消除内碎片是分页的特点。","warn":"分页是物理单位（大小固定、内碎片）；分段是逻辑单位（长度不定、外碎片）。"},{"id":27,"no":27,"ch":"ch4","type":"single","stem":"40 个用户共享一个 160KB 的可重入编辑程序，每个用户另有 40KB 私有数据区。采用分段共享时共需内存（ ）。","opts":[["A","8000KB"],["B","1760KB"],["C","1600KB"],["D","160KB"]],"ans":"B","kp":"可重入代码与共享段","desc":"共享代码只存一份 160KB，各用户数据各 40KB：160 + 40×40 = 1760KB；不共享则为 40×(160+40)=8000KB。","warn":"可重入代码执行中不可修改，各进程需配局部数据区保存可变部分。"},{"id":28,"no":28,"ch":"ch4","type":"single","stem":"共享段表中共享进程计数 count 的作用是（ ）。","opts":[["A","记录该段被访问的次数"],["B","记录共享该段的进程数，减至 0 时才释放该段内存"],["C","记录该段的长度"],["D","记录页面置换次数"]],"ans":"B","kp":"共享段表","desc":"首个请求者分配内存并建表项，后续进程只需修改本进程段表和共享段表并 count++；回收时 count--，为 0 才真正释放内存。","warn":"不同进程可用不同的段号指向同一共享段。"},{"id":29,"no":29,"ch":"ch4","type":"single","stem":"段页式存储管理中，若无快表，一次逻辑地址访问需要访存（ ）次。","opts":[["A","1"],["B","2"],["C","3"],["D","4"]],"ans":"C","kp":"段页式地址变换","desc":"依次查段表（得页表始址）、查该段页表（得物理块号）、访问数据，共 3 次；快表命中最少 1 次。","warn":"若段表或页表本身不在内存还需额外开销，本题按常规在内存计算。"},{"id":30,"no":30,"ch":"ch4","type":"multi","stem":"关于分页与分段的比较，下列说法正确的有（ ）。","opts":[["A","页是物理单位，段是逻辑单位"],["B","分页地址空间是一维的，分段是二维的"],["C","分页有内碎片无外碎片，分段有外碎片无内碎片"],["D","分段更便于共享、保护与动态增长"]],"ans":"ABCD","kp":"分页 vs 分段","desc":"四项都是教材标准对比：页大小固定由系统决定；段长由信息性质决定，更符合用户视角并便于共享保护。","warn":"注意「内/外碎片」归属不要颠倒。"},{"id":31,"no":31,"ch":"ch4","type":"multi","stem":"动态分区回收时，回收区可能与哪些空闲区相邻并合并？（ ）","opts":[["A","前后均不相邻，单独建立空闲区"],["B","只与前空闲区 F1 相邻"],["C","只与后空闲区 F2 相邻"],["D","同时与 F1、F2 相邻，三区合一"]],"ans":"ABCD","kp":"动态分区回收","desc":"回收的四种相邻情形即四项；有相邻空闲区时要修改其大小或表项，三区相邻时合并成一个大空闲区。","warn":"常考「回收后空闲分区表项数变化」的小题。"},{"id":32,"no":32,"ch":"ch4","type":"multi","stem":"下列分配算法中，属于基于索引搜索的动态分区分配算法的有（ ）。","opts":[["A","快速适应算法"],["B","伙伴系统"],["C","首次适应算法 FF"],["D","最佳适应算法 BF"]],"ans":"AB","kp":"动态分区算法分类","desc":"基于顺序搜索：FF、NF、BF、WF；基于索引搜索：快速适应算法、伙伴系统（还有哈希算法等）。","warn":"FF/NF/BF/WF 都属于顺序搜索，别与索引搜索混淆。"},{"id":33,"no":33,"ch":"ch4","type":"multi","stem":"用户程序从源程序到装入内存，一般需要经过哪些步骤或程序？（ ）","opts":[["A","编译程序产生目标模块"],["B","链接程序与库链接成装入模块"],["C","装入程序把装入模块载入内存"],["D","磁盘碎片整理"]],"ans":"ABC","kp":"程序装入与链接流程","desc":"流程：源程序 →(编译)→ 目标模块 →(链接+库)→ 装入模块 →(装入)→ 内存；与磁盘碎片整理无关。","warn":"链接的核心是变换外部调用符号与修改相对地址。"},{"id":34,"no":34,"ch":"ch4","type":"multi","stem":"关于分段系统的地址变换与保护，下列说法正确的有（ ）。","opts":[["A","段表中每项含段长和基址"],["B","需检查段号 < 段表长度"],["C","需检查段内地址 < 段长"],["D","物理地址 = 段基址 + 段内地址"]],"ans":"ABCD","kp":"分段地址变换","desc":"分段需两次越界检查（段号、段内地址），再由段表基址加段内地址得到物理地址。","warn":"分页只检查页号越界，分段检查两次。"},{"id":35,"no":35,"ch":"ch4","type":"multi","stem":"连续分配方式包括（ ）。","opts":[["A","单一连续分配"],["B","固定分区分配"],["C","动态分区分配"],["D","动态可重定位分区分配"]],"ans":"ABCD","kp":"连续分配方式","desc":"四种均要求为作业分配连续的内存空间；分页、分段、段页式属于离散分配。","warn":"动态可重定位分区分配＝动态分区分配＋紧凑功能。"},{"id":36,"no":36,"ch":"ch5","type":"single","stem":"【2025 A卷·1】局部性原理是（ ）的理论基础。","opts":[["A","虚拟设备"],["B","虚拟内存"],["C","虚拟文件"],["D","虚拟现实"]],"ans":"B","kp":"局部性原理","desc":"时间局部性与空间局部性说明程序在一段时间内只访问一小部分页面，因此只需部分装入、按需调入即可运行，是虚拟内存的理论基础。","warn":"虚拟设备对应 SPOOLing 技术，别与虚拟内存混淆。"},{"id":37,"no":37,"ch":"ch5","type":"single","stem":"【2025 A卷·11】在请求分页系统中，（ ）策略可能导致单一进程缺页率偏高。","opts":[["A","可变分配，全局置换"],["B","可变分配，局部置换"],["C","固定分配，全局置换"],["D","固定分配，局部置换"]],"ans":"D","kp":"内存分配策略","desc":"固定分配局部置换中进程物理块数固定且不能从其它进程借块，块数不足时该进程缺页率容易偏高。","warn":"注意不存在「固定分配全局置换」这种常规组合，块数固定就无法全局借块。"},{"id":38,"no":38,"ch":"ch5","type":"single","stem":"【2025 A卷·12】下列缺页置换算法中，（ ）算法用于评估其它算法。","opts":[["A","FIFO"],["B","LRU"],["C","LFU"],["D","OPT"]],"ans":"D","kp":"OPT 最佳置换算法","desc":"OPT 淘汰永不使用或最长时间不再被访问的页，缺页率最低，但需要预知未来访问串，不可实现，只能作为评价其它算法的基准。","warn":"三者性能关系通常是 OPT ≤ LRU < FIFO。"},{"id":39,"no":39,"ch":"ch5","type":"single","stem":"【2025 A卷·19】段页式虚拟存储管理系统中，某进程产生缺页中断的次数与（ ）无关。","opts":[["A","页面大小"],["B","代码质量"],["C","页面大小和代码质量"],["D","段的地址"]],"ans":"D","kp":"缺页中断影响因素","desc":"缺页次数与页面大小、程序访存序列（代码质量）、分配块数、置换算法有关；段在虚拟空间中的起始地址不影响缺页次数。","warn":"「段的地址」只是地址变换的偏移量基准，不改变访问顺序。"},{"id":40,"no":40,"ch":"ch5","type":"single","stem":"按调用关系让不同时使用的程序段共用同一内存区，且需程序员显式声明的是（ ）。","opts":[["A","覆盖"],["B","交换"],["C","虚拟存储"],["D","对换"]],"ans":"A","kp":"三种内存扩充技术","desc":"覆盖由程序员显式声明覆盖关系；交换由 OS 自动把整个进程换出；虚拟存储由 OS 自动以页/段为单位按需调入置换。","warn":"区分「谁的工作」：覆盖是程序员，交换和虚拟存储是操作系统。"},{"id":41,"no":41,"ch":"ch5","type":"single","stem":"循环语句反复访问同一变量或指令，主要体现的是（ ）。","opts":[["A","时间局部性"],["B","空间局部性"],["C","顺序局部性"],["D","结构局部性"]],"ans":"A","kp":"时间局部性","desc":"时间局部性指一次访问与下次访问集中在较短时间内，典型例子是循环；空间局部性指访问集中在相邻区域，典型是顺序执行、数组遍历。","warn":"数组 A[i][j] 按行访问体现空间局部性。"},{"id":42,"no":42,"ch":"ch5","type":"single","stem":"页大小 4KB、仅分配 1 个页框，int A[1024][1024] 按行存放。按列访问 A[j][i] 的缺页次数为（ ）。","opts":[["A","1024"],["B","2048"],["C","1024×1024"],["D","1"]],"ans":"C","kp":"局部性与缺页次数","desc":"按行存放时每行恰好占一页，按列访问每次都跳到不同行即不同页，1 个页框装不下，故每次访问都缺页：1024×1024 次；按行访问仅 1024 次。","warn":"行优先存储 + 按列遍历 = 最坏局部性，是经典计算题。"},{"id":43,"no":43,"ch":"ch5","type":"single","stem":"虚拟存储器的四大特征是（ ）。","opts":[["A","离散性、多次性、对换性、虚拟性"],["B","连续性、一次装入、驻留性、独占性"],["C","共享性、异步性、不确定性、虚拟性"],["D","固定性、顺序性、封闭性、可重入性"]],"ans":"A","kp":"虚拟存储器特征","desc":"四大特征：离散性（基础）、多次性（多次调入）、对换性（换入换出）、虚拟性（逻辑上扩充容量）。","warn":"「一次性」和「驻留性」是常规存储管理的特点，恰与虚拟存储相反。"},{"id":44,"no":44,"ch":"ch5","type":"single","stem":"虚拟存储器逻辑容量最大值由（ ）决定。","opts":[["A","内存容量"],["B","外存容量"],["C","内存容量与外存容量之和"],["D","页表长度"]],"ans":"C","kp":"虚拟存储器定义","desc":"虚拟存储器可把作业部分装入即运行，逻辑容量最大可达内存+外存之和，访问速度接近内存、每位成本接近外存。","warn":"受地址位数限制的实际最大虚拟空间另有上限，但教材定义答「内存+外存之和」。"},{"id":45,"no":45,"ch":"ch5","type":"single","stem":"请求分页系统扩充后的页表项中，不包括下列哪一项？（ ）","opts":[["A","状态位（存在位）"],["B","修改位"],["C","外存地址"],["D","文件主标识符"]],"ans":"D","kp":"请求分页页表项","desc":"扩充页表项含：页号、物理块号、状态位、访问字段、修改位、外存地址。文件主标识符是磁盘索引结点的内容。","warn":"访问字段用于置换算法参考，修改位决定换出时是否写回磁盘。"},{"id":46,"no":46,"ch":"ch5","type":"single","stem":"缺页中断与其它中断相比最特殊的之处是（ ）。","opts":[["A","不需要保护 CPU 现场"],["B","在指令执行期间产生和处理，一条指令可能触发多次缺页中断"],["C","只能由外部设备触发"],["D","处理完直接执行下一条指令"]],"ans":"B","kp":"缺页中断特殊性","desc":"缺页中断在指令执行期间产生并处理（如 copy A to B 涉及多个页面），处理完要重新执行该指令；普通外中断在指令执行完后响应。","warn":"中断处理最后要「重新执行产生缺页的指令」，不是跳过。"},{"id":47,"no":47,"ch":"ch5","type":"single","stem":"进程正常运行所需的最小物理块数主要取决于（ ）。","opts":[["A","用户喜好"],["B","硬件结构、指令格式与寻址方式"],["C","磁盘转速"],["D","文件目录深度"]],"ans":"B","kp":"最小物理块数","desc":"最小物理块数是保证指令能完整执行所需的最少块数，与指令长度、操作数个数、直接/间接寻址等硬件特性有关。","warn":"它不同于「使缺页率足够低的有效工作块数」。"},{"id":48,"no":48,"ch":"ch5","type":"single","stem":"采用可变分配全局置换时，当进程缺页且系统无空闲物理块，系统会（ ）。","opts":[["A","只在本进程页中选页换出"],["B","从任意进程的页中选页换出"],["C","直接终止该进程"],["D","不做任何处理"]],"ans":"B","kp":"可变分配全局置换","desc":"可变分配全局置换由系统维护空闲物理块队列，缺页先取空闲块，无空闲时可从其它进程选页换出（可能导致被换出进程缺页率上升）。","warn":"「局部置换」只从本进程选页；「全局置换」可跨进程选页。"},{"id":49,"no":49,"ch":"ch5","type":"single","stem":"预调页策略主要应用于（ ）。","opts":[["A","进程首次调入时"],["B","每次缺页中断时"],["C","页面置换时"],["D","进程终止时"]],"ans":"A","kp":"调页策略","desc":"预调页基于预测提前调入一批页，主要用于进程首次装入；请求调页则在访问到不在内存的页时立即请求调入，易实现但开销大。","warn":"首次调入常用预调页，运行中主要用请求调页。"},{"id":50,"no":50,"ch":"ch5","type":"single","stem":"UNIX 方式的调页策略中，未被运行过的页面和曾运行过又被换出的页面分别来自（ ）。","opts":[["A","对换区、文件区"],["B","文件区、对换区"],["C","文件区、文件区"],["D","对换区、对换区"]],"ans":"B","kp":"从何处调入页面","desc":"UNIX 方式：从未运行过的页面从文件区调入；曾运行过又被换出（可能被修改）的页面从对换区调入。","warn":"对换区空间充分时也可运行前全部拷贝到对换区；注意区分三种情形。"},{"id":51,"no":51,"ch":"ch5","type":"single","stem":"采用 FIFO 算法，访问串 1,2,3,4,1,2,5,1,2,3,4,5，3 个物理块与 4 个物理块的缺页次数分别为（ ）。","opts":[["A","9 次、9 次"],["B","9 次、10 次"],["C","10 次、9 次"],["D","12 次、10 次"]],"ans":"B","kp":"Belady 现象","desc":"这是经典的 Belady 异常：FIFO 下物理块由 3 增到 4，缺页次数反而从 9 升到 10。原因是 FIFO 的置换特征与进程访问动态特征不一致。","warn":"LRU 和 OPT 属于堆栈类算法，不会出现 Belady 现象。"},{"id":52,"no":52,"ch":"ch5","type":"single","stem":"LRU 算法的移位寄存器实现中，淘汰的页面是（ ）。","opts":[["A","寄存器值最大的页"],["B","寄存器值最小的页"],["C","最先装入的页"],["D","访问计数最小的页"]],"ans":"B","kp":"LRU 硬件实现","desc":"页被访问时对应寄存器最高位置 1，定时右移一位，寄存器数值越小表示越久未被访问，故淘汰值最小的页；栈实现则淘汰栈底页。","warn":"访问计数最小是 LFU，不是 LRU 的寄存器实现。"},{"id":53,"no":53,"ch":"ch5","type":"single","stem":"简单 CLOCK 置换算法中，指针扫描到一个访问位 A=1 的页面时应（ ）。","opts":[["A","直接淘汰该页"],["B","把 A 置 0，指针前移继续扫描"],["C","把 A 置 1 后淘汰"],["D","立即停止扫描"]],"ans":"B","kp":"CLOCK 置换算法","desc":"CLOCK 用环形链表和访问位 A 近似 LRU：A=0 则淘汰；A=1 则清 0 并前移，直到找到 A=0 的页。","warn":"扫过 A=1 必须清 0，不是直接跳过保持为 1。"},{"id":54,"no":54,"ch":"ch5","type":"single","stem":"改进型 CLOCK 算法第一轮优先淘汰的页面满足（ ）。","opts":[["A","A=1, M=1"],["B","A=0, M=1"],["C","A=0, M=0"],["D","A=1, M=0"]],"ans":"C","kp":"改进型 CLOCK","desc":"第一轮找 A=0 且 M=0（最近未访问且未修改）的页直接淘汰；第二轮找 A=0 且 M=1 的页（经过时 A 清 0）。优先淘汰未修改页可减少写回磁盘次数。","warn":"修改位 M=1 的页换出时要写回外存，代价更高。"},{"id":55,"no":55,"ch":"ch5","type":"single","stem":"LFU 与 LRU 的区别是（ ）。","opts":[["A","LFU 看访问频率，LRU 看多久未被访问"],["B","LFU 看多久未被访问，LRU 看访问频率"],["C","两者完全相同"],["D","LFU 需要预知未来访问串"]],"ans":"A","kp":"LFU vs LRU","desc":"LFU 淘汰访问计数最小的页（频率），LRU 淘汰最久未访问的页（时间）；LFU 的问题是早期高频、后来不再使用的页难以淘汰。","warn":"移位寄存器定期右移可缓解 LFU 的「历史高频」问题。"},{"id":56,"no":56,"ch":"ch5","type":"single","stem":"页面缓冲算法 PBA 中，被淘汰页按是否修改挂到不同链表末尾，已修改链表达到一定长度时（ ）。","opts":[["A","立即逐页写回磁盘"],["B","成批写回磁盘，显著减少磁盘 I/O"],["C","直接丢弃"],["D","转入快表"]],"ans":"B","kp":"页面缓冲算法 PBA","desc":"PBA 设空闲页面链表和已修改页面链表，采用可变分配和基于 FIFO 的局部置换；已修改链表积累到一定长度（如 64 页）后成批写回，减少 I/O 次数。","warn":"被淘汰页并不立即物理移走，仍可被再次访问。"},{"id":57,"no":57,"ch":"ch5","type":"single","stem":"3 个物理块，访问串 7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1，标准逐格模拟下 OPT、FIFO、LRU 的缺页次数分别是（ ）。","opts":[["A","9、12、9"],["B","9、15、12"],["C","12、15、9"],["D","6、9、12"]],"ans":"B","kp":"置换算法模拟","desc":"按标准逐格模拟（3 块）得 OPT 9 次、FIFO 15 次、LRU 12 次；缺页率 = 缺页次数 / 20。考试务必逐格画表，不背现成数字。","warn":"课件表格中的 6/9/12 是另一统计口径；遇到原题请以老师课堂口径为准，并写出过程。"},{"id":58,"no":58,"ch":"ch5","type":"single","stem":"刚换出的页很快又被访问，导致进程大部分时间耗费在页面换进换出上，这种现象称为（ ）。","opts":[["A","抖动（颠簸）"],["B","死锁"],["C","饥饿"],["D","内部碎片"]],"ans":"A","kp":"抖动","desc":"抖动（颠簸）源于并发进程过多、物理块太少、置换算法不当，使 CPU 利用率急剧下降；可用局部置换、工作集、L=S 准则、挂起进程预防。","warn":"「饥饿」是 SSTF 等调度算法中远处请求长期得不到服务的现象。"},{"id":59,"no":59,"ch":"ch5","type":"single","stem":"工作集 W(t, Δ) 指的是（ ）。","opts":[["A","进程在整个运行期间访问过的所有页面"],["B","时刻 t 之前 Δ 时间窗口内所访问页面的集合"],["C","进程当前分配的物理块集合"],["D","内存中所有进程的页面集合"]],"ans":"B","kp":"工作集","desc":"W(t,Δ) 是 t 之前 Δ 窗口内访问过的页面集合；Δ 太小不能覆盖局部，Δ 无穷大则等于访问过的全部页。局部性稳定时工作集稳定。","warn":"工作集是「页面集合」，大小记为 |W(t,Δ)|，随局部性转移而扩张或收缩。"},{"id":60,"no":60,"ch":"ch5","type":"single","stem":"预防抖动的「L=S」准则中，L 和 S 分别表示（ ）。","opts":[["A","缺页间平均时间、平均缺页服务时间"],["B","页面大小、物理块大小"],["C","CPU 时间、I/O 时间"],["D","工作集大小、内存大小"]],"ans":"A","kp":"L=S 准则","desc":"L 为缺页之间的平均时间，S 为平均缺页服务时间；L=S 时磁盘和 CPU 利用率都较高，可据此调节多道程序度与缺页率。","warn":"L < S 说明缺页过于频繁（抖动），应减少并发进程数或增加物理块。"},{"id":61,"no":61,"ch":"ch5","type":"single","stem":"请求分段系统中处理缺段中断时，若内存无足够连续空闲区，系统会（ ）。","opts":[["A","直接报越界错误"],["B","先尝试拼接空闲分区，仍不足则淘汰若干实段"],["C","把段拆成固定大小的页"],["D","忽略该次访问"]],"ans":"B","kp":"缺段中断处理","desc":"分段要求连续空间：先查是否有合适空闲区，否则尝试紧凑拼接，仍不能满足则淘汰若干实段以形成足够连续空间，再读入虚段。","warn":"与请求分页不同，分段置换以「段」为单位且需要连续空间。"},{"id":62,"no":62,"ch":"ch5","type":"single","stem":"环保护机构中，一个程序（ ）。","opts":[["A","可调用更低特权环的服务，可访问更高特权环的数据"],["B","可调用相同或更高特权环中的服务，可访问相同或更低特权环中的数据"],["C","只能访问同一环内的服务和数据"],["D","可任意调用和访问所有环"]],"ans":"B","kp":"环保护机构","desc":"环保护规则：调用服务只能进相同/更高特权环（数字更小），访问数据只能访问相同/更低特权环（数字更大），兼顾保护与共享。","warn":"「调用服务」与「访问数据」方向相反，是这个知识点的经典陷阱。"},{"id":63,"no":63,"ch":"ch5","type":"multi","stem":"虚拟存储器的实现方式与支撑条件包括（ ）。","opts":[["A","请求分页（虚拟页式）"],["B","请求分段（虚拟段式）"],["C","扩充的页表/段表机制与缺页/缺段中断机构"],["D","请求调页与页面置换软件"]],"ans":"ABCD","kp":"虚拟存储实现","desc":"硬件需扩充页表/段表、中断机构和地址变换机构；软件需请求调入与置换，实现形式有请求分页和请求分段。","warn":"覆盖不需要硬件支持，主要由程序员完成。"},{"id":64,"no":64,"ch":"ch5","type":"multi","stem":"下列关于页面置换算法的说法正确的有（ ）。","opts":[["A","OPT 不可实现，用于评价其它算法"],["B","FIFO 可能出现 Belady 现象"],["C","LRU 无 Belady 现象，性能接近 OPT"],["D","CLOCK 是 LRU 的近似实现"]],"ans":"ABCD","kp":"置换算法对比","desc":"四项均为标准结论；改进型 CLOCK 额外考虑修改位 M，优先淘汰未修改页以减少磁盘 I/O。","warn":"Belady 现象只出现在 FIFO 等少数算法，LRU/OPT 不会出现。"},{"id":65,"no":65,"ch":"ch5","type":"multi","stem":"常见的预防抖动措施有（ ）。","opts":[["A","采用局部置换策略"],["B","利用工作集策略分配物理块"],["C","按 L=S 准则调节缺页率"],["D","并发度高时挂起低优先级进程"]],"ans":"ABCD","kp":"抖动预防","desc":"四项均为教材列出的预防抖动方法，核心是控制多道程序度、保证进程获得足够物理块。","warn":"增加并发进程数在抖动时只会让 CPU 利用率更低。"},{"id":66,"no":66,"ch":"ch5","type":"multi","stem":"缺页中断处理过程中，可能需要执行的操作有（ ）。","opts":[["A","保护 CPU 现场"],["B","内存满时选择一页换出，若被修改则写回外存"],["C","从外存读入缺页并修改页表状态位与块号"],["D","恢复现场并重新执行产生缺页的指令"]],"ans":"ABCD","kp":"缺页中断处理流程","desc":"完整流程：保护现场→找外存地址→内存满则选页淘汰（必要时写回）→读入缺页→更新页表/快表→恢复现场→重新执行该指令。","warn":"最后一步是「重新执行」而不是「执行下一条」。"},{"id":67,"no":67,"ch":"ch5","type":"multi","stem":"请求分页系统的物理块分配策略包括（ ）。","opts":[["A","固定分配局部置换"],["B","可变分配全局置换"],["C","可变分配局部置换"],["D","固定分配全局置换"]],"ans":"ABC","kp":"物理块分配策略","desc":"教材给出三种组合：固定分配局部置换、可变分配全局置换、可变分配局部置换。块数固定就无法全局置换，故 D 不成立。","warn":"「固定分配全局置换」是常设的干扰项。"},{"id":68,"no":68,"ch":"ch5","type":"multi","stem":"关于时间局部性与空间局部性，下列例子对应正确的有（ ）。","opts":[["A","循环反复访问同一变量 → 时间局部性"],["B","顺序执行指令 → 空间局部性"],["C","按行遍历二维数组 → 空间局部性"],["D","按列遍历按行存放的二维数组 → 空间局部性很好"]],"ans":"ABC","kp":"局部性原理举例","desc":"D 错：按行存放按列访问每次跨一整行（换页），空间局部性差；A 是时间局部性，B、C 是空间局部性。","warn":"区分「访问相邻单元」与「访问同一单元很快再次访问」。"},{"id":69,"no":69,"ch":"ch6","type":"single","stem":"【2025 A卷·2】操作系统中设置逻辑设备表（LUT）的目的是实现（ ）。","opts":[["A","设备共享"],["B","设备互斥访问"],["C","设备无关（独立性）"],["D","设备相关"]],"ans":"C","kp":"逻辑设备表 LUT","desc":"LUT 每项含「逻辑设备名、物理设备名、设备驱动程序入口地址」，把应用使用的逻辑设备名映射到具体物理设备，从而实现设备独立性。","warn":"设备独立性软件在设备驱动之上，与具体物理设备无关。"},{"id":70,"no":70,"ch":"ch6","type":"single","stem":"【2025 A卷·6】在下面的 I/O 控制方式中，主机 CPU 的 I/O 开销最小（并行度最高）的是（ ）。","opts":[["A","程序 I/O 方式"],["B","中断驱动 I/O 控制方式"],["C","直接存储器访问 DMA 控制方式"],["D","I/O 通道控制方式"]],"ans":"D","kp":"四种 I/O 控制方式","desc":"CPU 干预程度递减：轮询 → 中断驱动（按字/字节）→ DMA（按数据块）→ I/O 通道（按一组数据块、执行通道程序），通道并行度最高。","warn":"DMA 与通道常混淆：DMA 传一个数据块，通道由专用处理机执行通道程序传一组数据块。"},{"id":71,"no":71,"ch":"ch6","type":"single","stem":"【2025 A卷·20】设备虚拟通过（ ）技术可以实现。","opts":[["A","共享 CPU"],["B","共享内存"],["C","开放用户权限"],["D","SPOOLing"]],"ans":"D","kp":"SPOOLing 与虚拟设备","desc":"SPOOLing（假脱机）在联机情况下用两道程序模拟外围控制机，将独占设备改造成共享设备，实现虚拟设备功能。","warn":"SPOOLing 需要外存与多道程序设计支持。"},{"id":72,"no":72,"ch":"ch6","type":"single","stem":"I/O 软件层次结构自上而下依次为（ ）。","opts":[["A","用户层软件→设备独立软件→设备驱动程序→中断处理程序"],["B","设备驱动程序→用户层软件→中断处理程序→设备独立软件"],["C","中断处理程序→设备驱动程序→设备独立软件→用户层软件"],["D","用户层软件→设备驱动程序→设备独立软件→中断处理程序"]],"ans":"A","kp":"I/O 软件四层结构","desc":"自上而下：用户层软件 → 设备独立（无关）软件 → 设备驱动程序 → 中断处理程序 → 硬件；越往下越接近物理设备。","warn":"设备独立软件在驱动之上，两者顺序不能颠倒。"},{"id":73,"no":73,"ch":"ch6","type":"single","stem":"与硬件特性紧密相关、由设备厂商提供，负责把抽象 I/O 请求转为具体命令写入控制器寄存器的软件是（ ）。","opts":[["A","用户层库函数"],["B","设备独立性软件"],["C","设备驱动程序"],["D","井管理程序"]],"ans":"C","kp":"设备驱动程序","desc":"设备驱动程序是进程与设备控制器之间的通信程序，把上层抽象请求转为具体命令与参数，检查合法性、读状态、启动设备并响应中断；应允许可重入。","warn":"设备独立性软件与具体设备无关，驱动程序与硬件紧密相关。"},{"id":74,"no":74,"ch":"ch6","type":"single","stem":"关于块设备接口与字符（流）设备接口，下列说法错误的是（ ）。","opts":[["A","块设备以数据块为单位，速率高、可寻址"],["B","磁盘常采用 DMA 方式并隐藏其二磁道/扇区结构"],["C","字符设备以字符为单位，速率低、不可寻址，常用中断驱动"],["D","块设备提供 get/put 顺序存取与 in-control 通用指令"]],"ans":"D","kp":"三类 I/O 接口","desc":"get/put 顺序存取和 in-control 是字符（流）设备接口的特征；块设备接口把抽象命令映射为低层具体操作的读写块命令。","warn":"还有第三类：网络通信接口。"},{"id":75,"no":75,"ch":"ch6","type":"single","stem":"下列哪项不属于设备控制器的六大功能？（ ）","opts":[["A","接收和识别命令"],["B","地址识别与数据缓冲"],["C","差错控制"],["D","执行通道程序完成一组数据块传输"]],"ans":"D","kp":"设备控制器功能","desc":"控制器六大功能：接收识别命令、数据交换、标识报告状态、地址识别、数据缓冲、差错控制；执行通道程序是 I/O 通道（特殊处理机）的工作。","warn":"控制器是设备与 CPU 间的接口，通道比控制器高一层。"},{"id":76,"no":76,"ch":"ch6","type":"single","stem":"内存映像 I/O 的特点是（ ）。","opts":[["A","必须用专用 I/O 指令访问控制器寄存器"],["B","把内存与控制器寄存器统一编址，可用普通访存指令访问"],["C","只能用于字符设备"],["D","需要单独的中断向量表"]],"ans":"B","kp":"访问控制器寄存器的两种方法","desc":"内存映像 I/O 将内存地址与设备控制器寄存器统一编址，用普通 Store/Load 指令即可访问，简化了 I/O 编程；另一种是用专门 I/O 指令。","warn":"专用 I/O 指令与访存指令不同，是其主要缺点。"},{"id":77,"no":77,"ch":"ch6","type":"single","stem":"I/O 通道与一般处理机相比，其主要区别是（ ）。","opts":[["A","有自己的大容量内存"],["B","指令类型单一（局限于 I/O），没有自己的内存、与 CPU 共享内存"],["C","不能执行任何程序"],["D","只能控制一台设备"]],"ans":"B","kp":"I/O 通道","desc":"通道是专用处理机，能执行 I/O 指令组成的通道程序；特点是指令类型单一、无自身内存（与 CPU 共享内存），目的是减少 CPU 干预。","warn":"通道数量过少会造成 I/O 瓶颈，可通过全通路解决。"},{"id":78,"no":78,"ch":"ch6","type":"single","stem":"只含一个分配型子通道、一次只能服务一台高速设备、串行工作但设备利用率较低的通道是（ ）。","opts":[["A","字节多路通道"],["B","数组选择通道"],["C","数组多路通道"],["D","SPOOLing 通道"]],"ans":"B","kp":"通道类型","desc":"数组选择通道只有一个分配型子通道，适合高速设备但一次只允许一台设备独占，利用率低；字节多路通道按字节交叉服务多台低速设备；数组多路通道结合两者优点。","warn":"数组多路通道应用最广。"},{"id":79,"no":79,"ch":"ch6","type":"single","stem":"中断与陷入（trap）的主要区别在于（ ）。","opts":[["A","是否需要保护现场"],["B","信号来源不同：中断由外部设备引起，陷入由 CPU 内部事件引起"],["C","是否改变程序状态字"],["D","是否有优先级"]],"ans":"B","kp":"中断与陷入","desc":"中断又称外中断，由 CPU 外部设备引起；陷入（trap）又称内中断，由 CPU 内部事件（如系统调用、非法指令、溢出）引起。","warn":"两者都要保护与恢复现场，区别不在处理流程而在来源。"},{"id":80,"no":80,"ch":"ch6","type":"single","stem":"允许高优先级中断抢占低优先级中断处理程序的中断处理方式是（ ）。","opts":[["A","屏蔽（禁止）中断"],["B","嵌套中断"],["C","轮询中断"],["D","陷入处理"]],"ans":"B","kp":"多中断源处理","desc":"屏蔽中断在处理一个中断时屏蔽所有新中断、顺序处理，简单但不适合实时性高的请求；嵌套中断按优先级响应，高优先级可抢占低优先级。","warn":"「屏蔽」是一律不让进，「嵌套」是按优先级让进。"},{"id":81,"no":81,"ch":"ch6","type":"single","stem":"中断处理程序的正确流程是（ ）。","opts":[["A","保护现场→测定中断信号→转入设备处理程序→中断处理→恢复现场"],["B","测定是否有未响应中断信号→保护被中断进程 CPU 环境→转入相应设备处理程序→中断处理→恢复 CPU 现场"],["C","恢复现场→中断处理→保护现场→发中断信号"],["D","仅执行设备数据处理，不涉及上下文切换"]],"ans":"B","kp":"中断处理流程","desc":"标准流程：测定中断信号→保护被中断进程 CPU 环境→转入相应设备处理程序→中断处理→恢复 CPU 现场；还需测试中断源、读设备状态、修改进程状态。","warn":"注意先测信号再保护现场（教材口径），保护与恢复要成对。"},{"id":82,"no":82,"ch":"ch6","type":"single","stem":"四种 I/O 控制方式按 CPU 干预程度从高到低排列，正确的是（ ）。","opts":[["A","轮询 → 中断驱动 → DMA → I/O 通道"],["B","I/O 通道 → DMA → 中断驱动 → 轮询"],["C","中断驱动 → 轮询 → DMA → I/O 通道"],["D","DMA → 轮询 → 中断驱动 → I/O 通道"]],"ans":"A","kp":"I/O 控制方式比较","desc":"宗旨是尽量减少主机对 I/O 控制的干预：程序轮询（CPU 全程忙等）→ 中断驱动（按字/字节）→ DMA（按数据块）→ 通道（一组数据块），CPU 干预递减、并行度递增。","warn":"I/O 最能得到及时快速处理的是中断驱动；CPU 干预最少的是通道。"},{"id":83,"no":83,"ch":"ch6","type":"single","stem":"DMA 控制器中，用于记录本次要传送的数据字节数的寄存器是（ ）。","opts":[["A","CR 命令/状态寄存器"],["B","MAR 内存地址寄存器"],["C","DR 数据寄存器"],["D","DC 数据计数器"]],"ans":"D","kp":"DMA 控制器寄存器","desc":"DMA 控制器含四个寄存器：CR（命令/状态）、MAR（内存地址）、DR（数据）、DC（数据计数器）；每传一字 MAR+1、DC-1，DC=0 时发中断。","warn":"四寄存器名称与作用常以配对或单选形式考查。"},{"id":84,"no":84,"ch":"ch6","type":"single","stem":"通道指令中，通道程序结束位 P=1 表示（ ）。","opts":[["A","该指令是通道程序的最后一条指令"],["B","该记录是最后一个记录"],["C","通道发生错误"],["D","数据传送方向为写入"]],"ans":"A","kp":"通道指令格式","desc":"通道指令含操作码、内存地址、计数、通道程序结束位 P（P=1 为最后一条）和记录结束标志 R（R=1 为该记录最后一条指令）。","warn":"P 对应「通道程序结束」，R 对应「记录结束」，两者别搞反。"},{"id":85,"no":85,"ch":"ch6","type":"single","stem":"系统设备表 SDT、设备控制表 DCT、控制器控制表 COCT 的数量关系正确的是（ ）。","opts":[["A","每类设备一张 SDT，每设备一张 DCT"],["B","全系统一张 SDT，每设备一张 DCT，每控制器一张 COCT"],["C","每设备一张 SDT，全系统一张 DCT"],["D","全系统一张 SDT、一张 DCT、一张 COCT"]],"ans":"B","kp":"设备分配数据结构","desc":"SDT 全系统一张，每个设备一个表目；DCT 每台设备一张；COCT 每个控制器一张（另有 CHCT 通道控制表）。","warn":"SDT 是「系统设备表」，只有一个；DCT 与设备数量对应。"},{"id":86,"no":86,"ch":"ch6","type":"single","stem":"设备分配中的「安全分配」方式是指（ ）。","opts":[["A","分配前检查设备是否加密"],["B","进程发出 I/O 请求后阻塞等待直至完成，不会死锁但并行度低"],["C","任何进程都可随时申请独占设备"],["D","只分配给高优先级进程"]],"ans":"B","kp":"安全分配与不安全分配","desc":"安全分配：请求后阻塞直到 I/O 完成再唤醒，破坏「请求和保持」，不会死锁但并行度低；不安全分配：请求后继续运行，可能死锁。","warn":"不安全分配不是「不安全加密」，而是可能引发死锁。"},{"id":87,"no":87,"ch":"ch6","type":"single","stem":"独占设备的分配顺序一般是（ ）。","opts":[["A","COCT → DCT → SDT"],["B","SDT → DCT（含安全性计算）→ COCT"],["C","DCT → SDT → CHCT"],["D","直接分配物理设备，不查表"]],"ans":"B","kp":"独占设备分配程序","desc":"先查 SDT 找到该类设备的 DCT；设备不忙则计算安全性，安全则分配设备并进一步分配控制器（查 COCT，忙则挂控制器等待队列）。","warn":"控制器忙挂控制器队列，设备忙或不安全挂设备等待队列。"},{"id":88,"no":88,"ch":"ch6","type":"single","stem":"关于 SPOOLing 系统，下列说法错误的是（ ）。","opts":[["A","输入井和输出井位于磁盘上"],["B","输入/输出缓冲区位于内存中"],["C","由用户作业直接控制设备与输入/输出井之间的数据传送"],["D","可提高 I/O 速度、将独占设备改造成共享设备、实现虚拟设备功能"]],"ans":"C","kp":"SPOOLing 组成与特点","desc":"SPOOLing 由输入/输出进程和井管理程序（系统进程）控制数据传送，不是由用户作业控制；A、B、D 均正确。","warn":"「用户作业控制」是课件明确列出的错误说法。"},{"id":89,"no":89,"ch":"ch6","type":"single","stem":"引入缓冲区的主要目的不包括（ ）。","opts":[["A","缓和 CPU 与 I/O 设备间速度不匹配的矛盾"],["B","减少对 CPU 的中断频率"],["C","解决数据粒度不匹配并提高并行性"],["D","把独占设备改造成共享设备"]],"ans":"D","kp":"引入缓冲的目的","desc":"缓冲四个目的：缓和速度不匹配、减少中断频率/放宽响应时间、解决数据粒度不匹配、提高 CPU 与设备并行性；改造独占设备是 SPOOLing 的作用。","warn":"缓冲 vs SPOOLing 的作用容易互串。"},{"id":90,"no":90,"ch":"ch6","type":"single","stem":"单缓冲时，设备输入到缓冲区时间 T、缓冲区传送到用户区时间 M、CPU 计算时间 C，则每块数据处理时间为（ ）。","opts":[["A","Max(C, T)"],["B","Max(C, T) + M"],["C","T + M + C"],["D","Max(C, T, M)"]],"ans":"B","kp":"单缓冲与双缓冲时间","desc":"单缓冲下传送 M 与计算 C 不能重叠，每块时间 = Max(C, T) + M；双缓冲忽略 M 时约等于 Max(C, T)，输入与计算可重叠。","warn":"这是去年分析题 1 的核心公式，务必会推导。"},{"id":91,"no":91,"ch":"ch6","type":"single","stem":"【2025 A卷分析题1变形】T=100µs，M=50µs，C=200µs，共 10 个数据。单缓冲与双缓冲总时间分别为（ ）。","opts":[["A","2600µs、2600µs（双缓冲无改善）"],["B","2600µs、2000µs"],["C","3500µs、2600µs"],["D","2000µs、1500µs"]],"ans":"A","kp":"单/双缓冲时间计算","desc":"单缓冲：100+50+(200+50)×9+200=2600µs；双缓冲也为 2600µs。因为 T+M=150µs < C=200µs，瓶颈在计算，输入可提前完成，双缓冲并行优势体现不出来。","warn":"只有当 T+M > C（输入/传送是瓶颈）时，双缓冲才会缩短总时间。"},{"id":92,"no":92,"ch":"ch6","type":"single","stem":"环形缓冲中，若输入指针 Nexti 追上计算指针 Nextg，说明（ ）。","opts":[["A","空缓冲区已全部装满，输入快于计算，系统受计算限制"],["B","满缓冲区已全部抽空，计算快于输入，系统受 I/O 限制"],["C","缓冲区发生溢出错误"],["D","计算进程被阻塞在空缓冲区"]],"ans":"A","kp":"环形缓冲同步","desc":"Nexti 追上 Nextg：所有空缓冲都被装满，输入快于计算，系统受计算限制；Nextg 追上 Nexti：满缓冲全被取空，计算快于输入，受 I/O 限制。","warn":"「谁追上谁」决定瓶颈：输入追上计算＝计算慢，计算追上输入＝输入慢。"},{"id":93,"no":93,"ch":"ch6","type":"single","stem":"缓冲池的三个队列分别是（ ）。","opts":[["A","emq 空缓冲队列、inq 输入队列、outq 输出队列"],["B","空闲表、空闲链、位示图"],["C","就绪队列、等待队列、阻塞队列"],["D","输入井、输出井、打印队列"]],"ans":"A","kp":"缓冲池","desc":"公用缓冲池含 emq（空）、inq（输入）、outq（输出）三个队列，支持收容输入、提取输入、收容输出、提取输出四种工作方式；Getbuf/Putbuf 用 MS 互斥与 RS 资源信号量。","warn":"输入井/输出井属于 SPOOLing，不是缓冲池队列。"},{"id":94,"no":94,"ch":"ch6","type":"single","stem":"磁盘访问时间由哪三部分组成？（ ）","opts":[["A","寻道时间、旋转延迟、传输时间"],["B","寻道时间、缓冲时间、中断时间"],["C","查找目录时间、读页表时间、传输时间"],["D","启动时间、调度时间、写回时间"]],"ans":"A","kp":"磁盘访问时间","desc":"磁盘访问时间 = 寻道时间 Ts(=m×n+s) + 旋转延迟 Tτ(≈1/(2r)) + 传输时间 Tt(=b/(rN))。","warn":"寻道时间是优化重点，靠磁盘调度算法改善；旋转延迟靠优化物理块分布。"},{"id":95,"no":95,"ch":"ch6","type":"single","stem":"磁盘调度中，每次选择与当前磁头距离最近的请求，可能使远处请求长期得不到服务的是（ ）。","opts":[["A","FCFS"],["B","SSTF"],["C","SCAN"],["D","CSCAN"]],"ans":"B","kp":"SSTF 与饥饿","desc":"SSTF（最短寻道时间优先）单次寻道最短、平均移动距离较小，但新近请求不断插队，远处请求可能「饥饿」。SCAN/CSCAN 能防止饥饿。","warn":"2025 A 卷选择 15 原题考点；SCAN 是电梯算法。"},{"id":96,"no":96,"ch":"ch6","type":"single","stem":"SCAN（电梯）算法与 CSCAN（循环扫描）的主要区别是（ ）。","opts":[["A","SCAN 单向移动，CSCAN 双向移动"],["B","SCAN 到端点后反向移动，CSCAN 单向移动到端点后立即返回最小待访问磁道形成循环"],["C","SCAN 会饥饿，CSCAN 不会"],["D","两者完全相同"]],"ans":"B","kp":"SCAN vs CSCAN","desc":"SCAN 到端点后反向，刚越过的磁道请求要等较久；CSCAN 规定磁头单向移动，到最外磁道后立即返回最里的待访问磁道，最小磁道号紧接最大磁道号构成循环，等待更均匀。","warn":"两者都能防止饥饿，区别是折返还是单向循环。"},{"id":97,"no":97,"ch":"ch6","type":"single","stem":"N 步 SCAN 与 FSCAN 主要用于解决磁盘调度中的（ ）问题。","opts":[["A","磁臂黏着"],["B","轨道格式化"],["C","旋转延迟过大"],["D","磁盘容量不足"]],"ans":"A","kp":"N步SCAN / FSCAN","desc":"磁头总是停留在某些热门磁道服务而长期不响应其它磁道称为磁臂黏着；N步SCAN 把请求分 N 个队列（队列内 SCAN、队列间 FCFS），FSCAN 简化为两个队列。","warn":"FSCAN 只有两个队列：当前请求队列与扫描期间的新请求队列。"},{"id":98,"no":98,"ch":"ch6","type":"multi","stem":"I/O 系统的六大基本功能包括（ ）。","opts":[["A","隐藏物理设备细节、实现设备无关性"],["B","提高处理机与 I/O 设备利用率、对设备进行控制"],["C","确保对设备正确共享"],["D","错误处理"]],"ans":"ABCD","kp":"I/O 系统功能","desc":"六大功能即 A、B、C、D 展开的六条；主要任务是完成用户 I/O 请求、提高 I/O 速率与设备利用率、方便高层使用设备。","warn":"「设备无关性」由设备独立性软件层实现。"},{"id":99,"no":99,"ch":"ch6","type":"multi","stem":"设备独立性软件（与设备无关的 I/O 软件）的功能包括（ ）。","opts":[["A","向设备驱动程序提供统一接口"],["B","缓冲管理与差错控制"],["C","独立设备的分配与回收"],["D","提供独立于设备的逻辑数据块"]],"ans":"ABCD","kp":"设备独立性软件","desc":"五项功能：统一驱动接口、缓冲管理、差错控制、独立设备的分配与回收、提供独立于设备的逻辑数据块。","warn":"LUT 逻辑设备表用于实现逻辑设备名到物理设备名的映射。"},{"id":100,"no":100,"ch":"ch6","type":"multi","stem":"设备与设备控制器之间的信号线包括（ ）。","opts":[["A","数据信号线"],["B","控制信号线"],["C","状态信号线"],["D","地址信号线"]],"ans":"ABC","kp":"设备与控制器接口","desc":"设备与控制器间有三类信号线：数据线、控制线（读/写/移动磁头等）、状态线（正在读写、完成、就绪等）；地址线是控制器与处理机接口的一部分。","warn":"注意区分「设备↔控制器」三类线与「处理机↔控制器」的数据/地址/控制线。"},{"id":101,"no":101,"ch":"ch6","type":"multi","stem":"关于 SPOOLing 技术，下列说法正确的有（ ）。","opts":[["A","需要外存和多道程序设计支持"],["B","输入井/输出井在磁盘，输入/输出缓冲区在内存"],["C","可将独占设备改造成共享设备，实现虚拟设备功能"],["D","打印时用户请求立即独占打印机进行打印"]],"ans":"ABC","kp":"SPOOLing","desc":"D 错：用户请求打印时并不立即分配打印机，而是把打印数据写入输出井并登记请求打印表；打印进程空闲时才依次从输出井送到打印机。","warn":"假脱机打印是「先入井排队，后由打印进程输出」。"},{"id":102,"no":102,"ch":"ch6","type":"multi","stem":"下列磁盘调度算法中，能够防止「饥饿」的有（ ）。","opts":[["A","FCFS"],["B","SSTF"],["C","SCAN"],["D","CSCAN"]],"ans":"ACD","kp":"磁盘调度算法比较","desc":"FCFS 按到达顺序公平服务、无饥饿；SCAN/CSCAN 按方向扫描或循环扫描，无饥饿；SSTF 每次就近服务可能导致远处请求饥饿。","warn":"FCFS 虽效率低但公平，不会饥饿。"},{"id":103,"no":103,"ch":"ch7","type":"single","stem":"【2025 A卷·5】有结构文件系统中，对于由 10000 个记录构成的索引顺序文件，其平均查找长度最优应为（ ）。","opts":[["A","10000"],["B","1000"],["C","100"],["D","10"]],"ans":"C","kp":"文件检索效率","desc":"索引顺序文件最优分组大小为 √N，平均检索开销为 √N = √10000 = 100 次（分组 100 条记录）。","warn":"对比：顺序文件 N/2 = 5000；索引文件 N/2+1 = 5001。"},{"id":104,"no":104,"ch":"ch7","type":"single","stem":"【2025 A卷·7】目录文件中，关键字是（ ）。","opts":[["A","文件"],["B","索引节点"],["C","文件名"],["D","文件长度"]],"ans":"C","kp":"文件目录与 FCB","desc":"目录是 FCB 的有序集合，按名存取时以文件名作为关键字检索目录项，再获得 FCB/inode 与物理地址。","warn":"检索阶段只有文件名有用，这正是引入 inode 把属性分离的依据。"},{"id":105,"no":105,"ch":"ch7","type":"single","stem":"【2025 A卷·16】有一个顺序文件含有 10000 条记录，平均查找次数为（ ）。","opts":[["A","1000"],["B","10000"],["C","5000"],["D","500"]],"ans":"C","kp":"顺序文件查找","desc":"顺序文件顺序查找的平均长度为 N/2 = 10000/2 = 5000 次。","warn":"500 是混淆项；索引顺序文件才是 √N = 100。"},{"id":106,"no":106,"ch":"ch7","type":"single","stem":"【2025 A卷·17】一个文件的绝对路径名是从（ ）开始，逐层沿子目录向下追溯的路径。","opts":[["A","当前目录"],["B","根目录"],["C","多级目录"],["D","二级目录"]],"ans":"B","kp":"树形目录与路径","desc":"绝对路径从根目录开始；相对路径从当前目录（工作目录）开始。树形目录便于分类且允许不同目录文件重名。","warn":"两级目录允许不同用户重名，但用户不能对自己的文件分类。"},{"id":107,"no":107,"ch":"ch7","type":"single","stem":"从用户视角看，文件由（ ）组成。","opts":[["A","数据项和记录"],["B","数据（文件内容）与文件控制块 FCB（属性）"],["C","目录项与索引结点"],["D","盘块与索引块"]],"ans":"B","kp":"文件基本概念","desc":"文件是一组相关元素的集合，从系统角度看文件 = 数据 + 属性（FCB）；文件名是用户识别文件的关键。","warn":"数据项→记录→文件是「有结构文件」的层次，不是文件的整体定义。"},{"id":108,"no":108,"ch":"ch7","type":"single","stem":"文件管理的目标主要是（ ）。","opts":[["A","方便用户并保证安全、提高存取速度与存储空间利用率"],["B","只追求存储空间利用率最高"],["C","只保证文件不被删除"],["D","使用户必须了解磁盘物理结构"]],"ans":"A","kp":"文件管理目标","desc":"目标：方便用户、保证安全（时间/空间效率兼顾）——存取快速、外存空间利用率高；通过按名存取隐藏物理细节。","warn":"时间和空间效率要兼顾，不是单一目标。"},{"id":109,"no":109,"ch":"ch7","type":"single","stem":"文件的逻辑结构与物理结构的关系，正确的是（ ）。","opts":[["A","逻辑结构是用户视角，物理结构是外存存储结构；连续分配⇔顺序文件，链接分配⇔链接文件，索引分配⇔索引文件"],["B","逻辑结构就是物理结构"],["C","物理结构是用户视角的数据组织形式"],["D","索引文件只能对应连续分配"]],"ans":"A","kp":"逻辑结构 vs 物理结构","desc":"逻辑结构是用户看到的数据组织（流式/记录式），物理结构是文件在外存的存储组织（连续/链接/索引），二者有对应关系但属于不同层次。","warn":"「顺序文件」是逻辑上的记录顺序，「连续分配」是物理上的连续盘块。"},{"id":110,"no":110,"ch":"ch7","type":"single","stem":"下列文件中属于无结构文件（流式文件）的是（ ）。","opts":[["A","数据库记录文件"],["B","纯文本文件 .txt"],["C","按关键字排序的员工档案"],["D","索引顺序文件"]],"ans":"B","kp":"无结构文件","desc":"流式文件由字符流构成，如源程序、文本文件 .txt，基于读写指针和字符存取；有结构文件由记录组成，包括顺序、索引、索引顺序文件。","warn":"「无结构」指没有记录划分，不是内容没有格式。"},{"id":111,"no":111,"ch":"ch7","type":"single","stem":"定长记录顺序文件的读/写指针可按下式直接计算（记录长 L，第 i 条）：（ ）。","opts":[["A","RWptr = i + L"],["B","RWptr = i × L"],["C","RWptr = L / i"],["D","只能从头逐条顺序查找"]],"ans":"B","kp":"定长记录与变长记录","desc":"定长记录支持直接存取，第 i 条记录位置 RWptr = i×L；变长记录长度为 L_j，读指针需逐条累加 RWptr += L_j，只能顺序访问。","warn":"这是定长与变长最核心的区别。"},{"id":112,"no":112,"ch":"ch7","type":"single","stem":"索引文件的主要优点是（ ）。","opts":[["A","完全不需要索引表开销"],["B","支持不定长记录的随机访问"],["C","文件必须占用连续盘块"],["D","平均查找长度恒为 1"]],"ans":"B","kp":"索引文件","desc":"为主文件每条记录建索引项（关键字、记录长度、指针），索引表本身定长顺序文件，从而支持不定长记录的随机访问，缺点是索引表开销。","warn":"平均查找长度为 N/2+1，不是 1。"},{"id":113,"no":113,"ch":"ch7","type":"single","stem":"对 N=10^6 条记录采用两级索引顺序文件（主文件分组 100、低级索引表分组 100），平均检索开销约为（ ）。","opts":[["A","1000"],["B","100"],["C","150"],["D","50"]],"ans":"C","kp":"多级索引顺序文件","desc":"主文件分 10^6/100=10^4 组 → 低级索引表 10^4 项；低级索引表再按 100 分组 → 高级索引 100 项。检索开销约为 100 + 50 = 150（一级索引顺序文件开销为 1000）。","warn":"N=10^6 时一级索引顺序文件开销 1000，两级降为约 150。"},{"id":114,"no":114,"ch":"ch7","type":"single","stem":"单级目录、两级目录、树形目录的特点，下列说法正确的是（ ）。","opts":[["A","单级目录允许不同用户文件重名"],["B","两级目录用 MFD+UFD 实现不同用户可重名，但用户不能对自己的文件分类"],["C","树形目录不允许文件重名"],["D","两级目录支持绝对路径与相对路径"]],"ans":"B","kp":"三种目录结构","desc":"单级目录全系统一张表，查找慢、不允许重名；两级目录 MFD+UFD 允许不同用户重名但不能分类；树形目录可分类并引入绝对/相对路径，不同目录可重名。","warn":"绝对路径/相对路径是树形目录才引入的。"},{"id":115,"no":115,"ch":"ch7","type":"single","stem":"盘块 1KB、共 3200 个 FCB。若目录项仅存「文件名 14B + inode 号 2B」，则平均检索一个文件需启动磁盘约（ ）次（读出 inode 计 1 次）。","opts":[["A","100"],["B","50"],["C","26"],["D","16"]],"ans":"C","kp":"索引结点与目录检索开销","desc":"目录项 16B → 每块 64 项 → 3200/64=50 块 → 平均查目录 25 次 + 读 inode 1 次 = 26 次；若 FCB 全放目录项（64B）则每块 16 项、200 块、平均 100 次。","warn":"别漏掉「+1 读 inode」，也不要把 25 当成最终答案。"},{"id":116,"no":116,"ch":"ch7","type":"single","stem":"内存索引结点相比磁盘索引结点，额外增加的内容是（ ）。","opts":[["A","文件主标识符与存取权限"],["B","物理地址与文件长度"],["C","索引结点编号、状态（上锁/修改）、访问计数、逻辑设备号及链接指针"],["D","文件名与 inode 号"]],"ans":"C","kp":"磁盘 inode 与内存 inode","desc":"磁盘 inode 存文件主、类型、权限、物理地址、长度、链接计数、存取时间；内存 inode 另增编号、状态、访问计数、逻辑设备号、空闲链表与散列队列指针。","warn":"文件名不在 inode 中，而在目录项里。"},{"id":117,"no":117,"ch":"ch7","type":"single","stem":"打开文件（open）系统调用的主要工作是（ ）。","opts":[["A","直接把文件内容全部读入内存"],["B","按路径查目录项并检查权限，把目录项复制到内存打开文件表并返回表目编号"],["C","删除目录项并回收盘块"],["D","只修改文件长度"]],"ans":"B","kp":"文件操作 open/close","desc":"open 按路径查目录项、检查用户权限，把目录项复制到内存「打开文件表」并返回索引编号，之后用该编号读写；close 删除进程打开文件表项并回收资源。","warn":"open 不是把文件数据全读入内存。"},{"id":118,"no":118,"ch":"ch7","type":"single","stem":"基于索引结点的硬链接，当文件主删除该文件后（ ）。","opts":[["A","文件立即被彻底删除"],["B","inode 链接计数减 1，只要 count 不为 0 文件仍可访问"],["C","所有链接都变成软链接"],["D","链接计数不变"]],"ans":"B","kp":"硬链接与 count","desc":"多个目录项指向同一 inode，count 记录共享数；文件主删除时仅 count--，count≠0 不真正删除文件，避免指针悬空。","warn":"软链接不改变 count，原文件删除后软链接失效。"},{"id":119,"no":119,"ch":"ch7","type":"single","stem":"关于符号链（软链接），下列说法错误的是（ ）。","opts":[["A","创建一个 LINK 类型的新文件，内容为被共享文件的路径名"],["B","会改变原文件的 inode 引用计数 count"],["C","可链接网络中其它计算机上的文件"],["D","访问时需多次读盘，开销较大"]],"ans":"B","kp":"软链接","desc":"软链接只保存路径名，不改变原文件 count，也不会出现指向已删除 inode 的悬空指针；缺点是多读盘、占额外 inode 与空间、遍历复杂。","warn":"硬链接改 count，软链接不改 count——必考对比。"},{"id":120,"no":120,"ch":"ch7","type":"single","stem":"F1 的 inode 引用计数为 1；为 F1 建软链接 F2，再建硬链接 F3，随后删除 F1。此时 F2、F3 的引用计数分别为（ ）。","opts":[["A","1、1"],["B","0、1"],["C","1、2"],["D","0、2"]],"ans":"A","kp":"链接计数例题","desc":"建软链 F2 不改 count（仍为 1）；建硬链 F3 后 count=2；删除 F1 后 count=1。F2 本身是独立 LINK 文件（计数 1），F3 指向原 inode（计数 1），故分别为 1、1。","warn":"注意 F2 作为单独的 LINK 文件自身也有一个 inode 引用计数 1。"},{"id":121,"no":121,"ch":"ch7","type":"single","stem":"把文件加密后保存，访问需提供密钥，这种保护方式的特点是（ ）。","opts":[["A","口令存于 FCB，不够安全"],["B","保密性强，但加解密耗费时间"],["C","不需要任何访问控制"],["D","只适用于只读文件"]],"ans":"B","kp":"文件保护方式","desc":"口令保护把口令附于 FCB、不够安全；加密保护用密码加密，保密性强但加解密耗时；访问控制基于保护域与访问矩阵。","warn":"A 描述的是口令保护，不是加密保护。"},{"id":122,"no":122,"ch":"ch7","type":"single","stem":"访问矩阵中，行和列分别表示（ ）。","opts":[["A","行是对象，列是保护域"],["B","行是保护域，列是对象"],["C","行是用户，列是文件"],["D","行是目录，列是盘块"]],"ans":"B","kp":"保护域与访问矩阵","desc":"访问矩阵行对应保护域、列对应对象，元素为访问权 (对象名, 权集)；另有切换权 S、拷贝权 *、所有权 O、控制权 C。","warn":"拷贝权 * 与所有权 O 作用于「同一列（同一对象）」，控制权 C 作用于「同一行（同一域）」。"},{"id":123,"no":123,"ch":"ch7","type":"single","stem":"访问矩阵中，允许某域把对同一对象的访问权扩展给其它域的权限是（ ）。","opts":[["A","拷贝权 *"],["B","切换权 S"],["C","控制权 C"],["D","所有权 O"]],"ans":"A","kp":"访问矩阵特权","desc":"拷贝权 *：对同一对象（同列）可把访问权拷贝扩展到其它域；所有权 O：对同一对象可增减其它域的权限；切换权 S：域间切换；控制权 C：同一行内改变其它域的权限。","warn":"* 与 O 都是同列操作，S 与 C 涉及域间/行内，注意区分。"},{"id":124,"no":124,"ch":"ch7","type":"single","stem":"为降低稀疏访问矩阵的存储空间开销，按「对象（列）」保存有权访问它的所有域，称为（ ）。","opts":[["A","访问控制表"],["B","访问权限表"],["C","索引结点表"],["D","逻辑设备表"]],"ans":"A","kp":"访问矩阵简化","desc":"访问控制表按列（按对象）存有权域；访问权限表按行（按域）存有权对象；兼有式先查访问控制表，有权再建访问权限表。","warn":"「按列=访问控制表，按行=访问权限表」，容易记反。"},{"id":125,"no":125,"ch":"ch7","type":"multi","stem":"按存取控制属性，文件可分为（ ）。","opts":[["A","只执行文件"],["B","只读文件"],["C","读写文件"],["D","流式文件"]],"ans":"ABC","kp":"文件分类","desc":"按存取控制属性分只执行、只读、读写文件；按性质用途分系统/用户/库文件；按数据形式分源/目标/可执行文件；D 是按逻辑结构分类。","warn":"分类依据要看清题干「按存取控制属性」。"},{"id":126,"no":126,"ch":"ch7","type":"multi","stem":"关于 FCB 与目录，下列说法正确的有（ ）。","opts":[["A","FCB 含基本信息、存取控制信息和使用信息"],["B","目录是由目录项组成的一类特殊文件"],["C","引入 inode 后目录项只存文件名与 inode 编号"],["D","按名存取需先查目录得 FCB/inode，再按物理地址读盘块"]],"ans":"ABCD","kp":"FCB 与目录检索","desc":"四项均为教材结论；MS-DOS FCB 长 32 字节，UNIX 把 FCB 拆为目录项与 inode 以提升检索效率。","warn":"inode 数量决定了系统中文件/目录的总数上限。"},{"id":127,"no":127,"ch":"ch7","type":"multi","stem":"文件的基本操作包括（ ）。","opts":[["A","创建文件与删除文件"],["B","打开文件 open 与关闭文件 close"],["C","读文件与写文件"],["D","设置/获取文件属性与目录操作"]],"ans":"ABCD","kp":"文件操作","desc":"六类基本操作：创建、删除、打开、关闭、读、写，此外还有属性设置/获取、目录操作与文件共享等。","warn":"删除文件要回收盘块并删目录项；open 复制目录项到内存打开文件表。"},{"id":128,"no":128,"ch":"ch8","type":"single","stem":"【2025 A卷·3】磁盘管理中单面单磁头的磁盘空间划分以磁道和（ ）为标识。","opts":[["A","柱面"],["B","簇"],["C","扇区"],["D","目录"]],"ans":"C","kp":"磁盘地址格式","desc":"磁盘地址通常为「柱面号·盘面号（磁头号）·扇区号」；单面单磁头时只需磁道号与扇区号定位。","warn":"柱面等于所有盘面上相同半径磁道的集合，多盘面时才用柱面。"},{"id":129,"no":129,"ch":"ch8","type":"single","stem":"【2025 A卷·14】磁盘有 1024 个磁道、128 个扇区，1 扇区为 1 盘块，均从 0 编址，则 255 号盘块位于（ ）。","opts":[["A","0 号磁道 127 号扇区"],["B","1 号磁道 127 号扇区"],["C","2 号磁道 0 号扇区"],["D","1023 号磁道 127 号扇区"]],"ans":"B","kp":"盘块号换算","desc":"磁道号 = 255 DIV 128 = 1；扇区号 = 255 MOD 128 = 127，即 1 号磁道 127 号扇区。","warn":"先确认题目说明是否从 0 编址；从 1 编址时公式要相应调整。"},{"id":130,"no":130,"ch":"ch8","type":"single","stem":"【2025 A卷·15】下列磁盘调度算法中，（ ）可能导致「饥饿」现象。","opts":[["A","先来先服务 FCFS"],["B","最短寻道时间优先 SSTF"],["C","扫描算法 SCAN"],["D","循环扫描算法 CSCAN"]],"ans":"B","kp":"SSTF 饥饿","desc":"SSTF 每次优先服务离磁头最近的请求，远处请求可能被不断到达的近处请求插队而长期等待；SCAN/CSCAN 与 FCFS 不会产生该饥饿。","warn":"SCAN 到端点反向，CSCAN 单向循环，均兼顾了公平性。"},{"id":131,"no":131,"ch":"ch8","type":"single","stem":"磁盘存储容量计算公式为（ ）。","opts":[["A","磁道(柱面)数 × 磁头数(盘面数) × 每道扇区数 × 每扇区字节数"],["B","磁道数 + 磁头数 + 扇区数"],["C","柱面数 × 每道字节数 ÷ 转速"],["D","磁头数 × 寻道时间 × 传输速率"]],"ans":"A","kp":"磁盘容量","desc":"容量 = 柱面(磁道)数 × 磁头(盘面)数 × 每道扇区数 × 每扇区字节数。","warn":"寻道时间与容量无关，只影响访问速度。"},{"id":132,"no":132,"ch":"ch8","type":"single","stem":"磁盘旋转延迟 Tτ 与磁盘转速 r（转/秒）的关系是（ ）。","opts":[["A","Tτ = r"],["B","Tτ = 1/(2r)"],["C","Tτ = 2r"],["D","Tτ = r/2"]],"ans":"B","kp":"磁盘访问时间公式","desc":"平均旋转延迟约为转半圈的时间：Tτ = 1/(2r)；寻道时间 Ts = m×n + s；传输时间 Tt = b/(rN)。","warn":"优化旋转延迟靠优化物理块分布，优化寻道时间靠调度算法。"},{"id":133,"no":133,"ch":"ch8","type":"single","stem":"连续分配方式下，目录项记录的是（ ）。","opts":[["A","首块号与盘块指针链"],["B","文件名、起始盘块号、盘块数"],["C","索引块号与索引级数"],["D","位示图行列号"]],"ans":"B","kp":"连续分配","desc":"连续分配中文件占一组连续盘块，目录项记录文件名、起始盘块号和盘块数；顺序访问容易且支持直接存取、速度快，但有外碎片、须预知文件长度。","warn":"UNIX 的对换区采用连续分配；文件区采用离散分配。"},{"id":134,"no":134,"ch":"ch8","type":"single","stem":"隐式链接分配的主要缺陷是（ ）。","opts":[["A","必须事先知道文件长度"],["B","只适合顺序访问，随机存取极其低效，且任一指针损坏整链断开"],["C","FAT 表占用大量内存"],["D","不能动态增长"]],"ans":"B","kp":"隐式链接分配","desc":"隐式链接把下一块指针放在每个盘块内，只能沿链顺序访问，随机存取需逐块读盘；指针损坏会导致整链断裂。可把若干盘块组成「簇」缓解，但内部碎片增大。","warn":"显式链接 FAT 把指针集中存内存，才支持随机访问。"},{"id":135,"no":135,"ch":"ch8","type":"single","stem":"FAT12 文件分配表每个表项占 12 位，若每盘块 512B，则不加「簇」时单个分区最大容量约为（ ）。","opts":[["A","2MB"],["B","8GB"],["C","64TB"],["D","512KB"]],"ans":"A","kp":"FAT12 / FAT16 / FAT32","desc":"FAT12 最多寻址 2^12=4096 块，4096×512B = 2MB；引入卷与簇扩大容量（FAT16 最大 8G、FAT32 最大 64T），但带来簇内碎片。","warn":"表项数 = 盘块（簇）总数；每项位数 ≥ ⌈log₂ 表项数⌉ 并向上字节/半字节对齐。"},{"id":136,"no":136,"ch":"ch8","type":"single","stem":"盘块大小 1KB、盘块号 4B，采用单级索引分配时一个文件最大为（ ）。","opts":[["A","256KB"],["B","64MB"],["C","16GB"],["D","1MB"]],"ans":"A","kp":"单级/多级索引","desc":"每索引块可存 1024/4=256 个盘块号，单级索引最大 256×1KB=256KB；两级为 256²×1KB=64MB；三级为 256³×1KB=16GB。","warn":"计算题先求 n = 盘块大小/盘块号字节数，再按级数乘 n。"},{"id":137,"no":137,"ch":"ch8","type":"single","stem":"UNIX 增量式（混合）索引中，FCB 的 13 个地址项包括（ ）。","opts":[["A","10 个直接 + 1 个一次间接 + 1 个二次间接 + 1 个三次间接"],["B","13 个直接地址"],["C","1 个直接 + 6 个一次间接 + 6 个二次间接"],["D","10 个一次间接 + 3 个直接"]],"ans":"A","kp":"混合索引结构","desc":"i.addr(0)~i.addr(9) 为 10 个直接地址，i.addr(10) 一次间接，i.addr(11) 二次间接，i.addr(12) 三次间接，兼顾小中大文件。","warn":"设每索引块存 n 项，最大文件 = 10B + nB + n²B + n³B。"},{"id":138,"no":138,"ch":"ch8","type":"single","stem":"【2025 A卷设计题1变形】混合索引：直接 20 项、一级 5 项、二级 5 项，盘块与索引块均 512B，盘块号 4B。存储 125KB 的文件共需（ ）个盘块（不含 FCB）。","opts":[["A","250"],["B","251"],["C","252"],["D","256"]],"ans":"C","kp":"混合索引盘块数计算","desc":"125KB=128000B，数据块 = 128000/512 = 250 块；直接项 20 个不够，一级索引每块 512/4=128 项，需 2 个一级索引块；共 250+2 = 252 个盘块。","warn":"题目问「需要多少盘块」时必须把索引块一并计入！"},{"id":139,"no":139,"ch":"ch8","type":"single","stem":"上题中，存储 1023 字节的文件需要（ ）个盘块（不含 FCB）。","opts":[["A","1"],["B","2"],["C","3"],["D","20"]],"ans":"B","kp":"混合索引盘块数计算","desc":"1023B 超过一个 512B 盘块，需要 2 个数据块（512+511），直接地址即可，不需要索引块。","warn":"不要用向上取整后忘记计索引块，也不要误以为 1023B 只占 1 块。"},{"id":140,"no":140,"ch":"ch8","type":"single","stem":"位示图 32 位一字，行、列与盘块号均从 0 开始，则第 50 字第 16 位对应的盘块号是（ ）。","opts":[["A","1615"],["B","1616"],["C","1600"],["D","1584"]],"ans":"B","kp":"位示图换算","desc":"行列与块号均从 0 开始时 b = n×i + j = 32×50 + 16 = 1616。","warn":"务必看清编号起点：行列 0 起始/块号 1 起始用 b=n×i+j+1；行列 1 起始/块号 1 起始用 b=n(i-1)+j。"},{"id":141,"no":141,"ch":"ch8","type":"single","stem":"磁盘容量 40GB、每盘块 1KB，采用位示图管理空闲空间，位图大小约为（ ）。","opts":[["A","5MB"],["B","40MB"],["C","320MB"],["D","512KB"]],"ans":"A","kp":"位示图大小","desc":"盘块数 = 40GB/1KB = 40M 块，每块 1 位 → 40M 位 = 40M/8 字节 = 5MB。","warn":"注意换算「位→字节」除以 8；位图小可常驻内存减少磁盘启动。"},{"id":142,"no":142,"ch":"ch8","type":"single","stem":"成组链接法（UNIX）中，每一组的盘块总数和该组所有盘块号存放在（ ）。","opts":[["A","该组自己的第一个盘块中"],["B","其前一组的第一个盘块中"],["C","空闲盘块号栈中"],["D","文件目录项中"]],"ans":"B","kp":"成组链接法组织方式","desc":"所有空闲盘块分组，每组块数与全部盘块号记入「前一组」的第一个盘块，各组首块链成一链；空闲盘块号栈保存当前第一组，最末组以 0 结束。","warn":"是「前一组首块」记录「后一组」信息，方向别记反。"},{"id":143,"no":143,"ch":"ch8","type":"single","stem":"成组链接法回收空闲盘块时，若空闲盘块号栈已满（N=100），应（ ）。","opts":[["A","直接丢弃新回收的盘块"],["B","把当前栈内容写入新回收盘块，并以该盘块作为新栈底、数量置为 1"],["C","覆盖栈底元素"],["D","立即分配出去"]],"ans":"B","kp":"成组链接法回收","desc":"栈未满（N<100）则 N+1 并入栈；栈满时把当前栈中数量与全部盘块号写入新回收的盘块，以新回收盘块号作为栈底、可用数量置 1。","warn":"分配时若取到栈底且值为 0 表示分配失败；否则先读入下一组内容到栈。"},{"id":144,"no":144,"ch":"ch8","type":"single","stem":"磁盘高速缓存、提前读、延迟写、优化物理块分布、虚拟盘和 RAID 的共同目的是（ ）。","opts":[["A","提高磁盘 I/O 速度"],["B","增加磁盘物理容量"],["C","把独占设备改造成共享设备"],["D","消除所有外部碎片"]],"ans":"A","kp":"提高磁盘 I/O 速度的途径","desc":"这些都是改善磁盘访问速度的技术：高速缓存在内存缓存盘块；提前读/延迟写减少等待与写回；优化分布降低旋转延迟；虚拟盘用内存模拟；RAID 并行交叉存取＋冗余校验。","warn":"RAID 同时提高速度（并行）与可靠性（冗余校验）。"},{"id":145,"no":145,"ch":"ch8","type":"single","stem":"RAID（廉价磁盘冗余阵列）提高性能与可靠性的手段分别是（ ）。","opts":[["A","并行交叉存取提高速度，冗余校验提高可靠性"],["B","只靠增大单盘容量"],["C","把数据全放内存"],["D","仅使用位示图"]],"ans":"A","kp":"RAID","desc":"RAID 通过多盘并行交叉存取提升数据传输速度，通过镜像或奇偶校验等冗余机制提高可靠性。","warn":"RAID 不是单纯的备份，也不是虚拟盘（RAM 盘）。"},{"id":146,"no":146,"ch":"ch8","type":"multi","stem":"文件物理结构（外存分配方式）主要包括（ ）。","opts":[["A","连续分配"],["B","链接分配（隐式链接、显式链接 FAT）"],["C","索引分配（单级/多级/混合索引）"],["D","分段分配"]],"ans":"ABC","kp":"外存组织方式","desc":"三种外存分配方式：连续、链接、索引；分别对应顺序、链接式、索引式文件结构。分段是内存管理方式，不是文件物理结构。","warn":"别把内存的分段与外存分配混在一起。"},{"id":147,"no":147,"ch":"ch8","type":"multi","stem":"连续分配的缺点包括（ ）。","opts":[["A","要求连续空间，易产生外部碎片，需要紧凑"],["B","必须事先知道文件长度"],["C","文件插入与删除不方便"],["D","不支持顺序访问"]],"ans":"ABC","kp":"连续分配优缺点","desc":"连续分配顺序访问容易且支持直接存取、速度快（故 D 错）；缺点是需要连续空间、外碎片、须预知长度、增删不便。","warn":"UNIX 对换区用连续分配，是因为访问频繁、速度优先。"},{"id":148,"no":148,"ch":"ch8","type":"multi","stem":"外存空闲空间管理方法包括（ ）。","opts":[["A","空闲表法"],["B","空闲链表法（空闲盘块链/盘区链）"],["C","位示图法"],["D","成组链接法"]],"ans":"ABCD","kp":"外存存储空间管理","desc":"四种方法：空闲表法（连续分配、FF/NF/BF/WF）、空闲链表法、位示图法、成组链接法（UNIX，适于大型文件系统）。","warn":"空闲表/空闲链/位示图不适于大型文件系统，故 UNIX 用成组链接法。"},{"id":149,"no":149,"ch":"ch8","type":"multi","stem":"关于磁盘调度算法，下列说法正确的有（ ）。","opts":[["A","FCFS 公平简单但效率低"],["B","SSTF 单次寻道短但可能饥饿"],["C","SCAN 到端点折返，可防饥饿"],["D","CSCAN 单向循环，等待时间更均匀"]],"ans":"ABCD","kp":"磁盘调度算法总结","desc":"四项均为标准结论；N步SCAN/FSCAN 通过队列划分解决磁臂黏着。","warn":"SCAN 与 CSCAN 都防饥饿，区别在折返还是单向循环。"},{"id":150,"no":150,"ch":"ch8","type":"multi","stem":"提高对文件访问速度的途径包括（ ）。","opts":[["A","改进目录结构与检索方法（引入索引结点）"],["B","选取好的文件存储结构"],["C","磁盘高速缓存、提前读、延迟写、优化物理块分布"],["D","虚拟盘（RAM 盘）与 RAID"]],"ans":"ABCD","kp":"提高文件访问速度","desc":"课件总结从目录检索、存储结构、磁盘 I/O 速度三个层面改进，A、B、C、D 全部涵盖。","warn":"这是容易出多选的总结性考点。"}]};</script>
+<script>
+(function(){
+  "use strict";
+  var QS = DATA.questions;
+  var BY_ID = {};
+  QS.forEach(function(q){ BY_ID[q.id] = q; });
+  var CH_FULL = {};
+  DATA.chapters.forEach(function(c){ CH_FULL[c.key] = c.name; });
+
+  var KEY = "os150.v1";
+  var store = load();
+  var S = null;
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){
+        var o = JSON.parse(raw);
+        if(o && typeof o === "object"){
+          return {progress:o.progress||{}, session:o.session||null};
+        }
+      }
+    }catch(e){}
+    return {progress:{}, session:null};
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){}
+  }
+  function $(id){ return document.getElementById(id); }
+  var raf = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : function(f){ setTimeout(f, 16); };
+  function show(v){
+    ["home","quiz","result","big"].forEach(function(k){ $(k).classList.toggle("hidden", k !== v); });
+    window.scrollTo(0,0);
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"]/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+    });
+  }
+
+  /* ---------- 首页 ---------- */
+  function stat(){
+    var ids = Object.keys(store.progress), ok = 0;
+    ids.forEach(function(k){ if(store.progress[k] === "ok") ok++; });
+    return {done: ids.length, ok: ok, no: ids.length - ok};
+  }
+
+  function renderHome(){
+    var s = stat();
+    $("stDone").textContent = s.done;
+    $("stRate").textContent = s.done ? Math.round(s.ok / s.done * 100) + "%" : "—";
+    $("stWrong").textContent = s.no;
+
+    var box = $("chList");
+    box.innerHTML = "";
+    DATA.chapters.forEach(function(c){
+      var qs = QS.filter(function(q){ return q.ch === c.key; });
+      var done = qs.filter(function(q){ return store.progress[q.id]; }).length;
+      var pct = Math.round(done / qs.length * 100);
+      var el = document.createElement("div");
+      el.className = "ch-item";
+      el.innerHTML = '<div class="n"><b>' + esc(c.name) + '</b><span>' + c.count + ' 题 · 已刷 ' + done + '</span></div>' +
+                     '<div class="mini-bar"><i style="width:' + pct + '%"></i></div>' +
+                     '<div class="pct">' + pct + '%</div>';
+      el.onclick = function(){ start(qs.map(function(q){ return q.id; }), c.name); };
+      box.appendChild(el);
+    });
+
+    if(store.session && store.session.ids){
+      var ss = store.session;
+      $("btnResume").style.display = "";
+      $("btnResume").classList.add("wide");
+      $("btnResume").textContent = "继续 " + ss.label + "（" + ((ss.i||0)+1) + "/" + ss.ids.length + "）";
+    }else{
+      $("btnResume").style.display = "none";
+    }
+    $("btnWrong").disabled = s.no === 0;
+    $("btnWrong").style.opacity = s.no === 0 ? .55 : 1;
+    $("btnWrong").textContent = s.no === 0 ? "暂无错题" : "错题重刷";
+  }
+
+  /* ---------- 会话 ---------- */
+  function start(ids, label){
+    if(!ids || !ids.length){ alert("还没有可刷的题"); return; }
+    S = {ids: ids, i: 0, label: label || "全部题目", sel: [], judged: false, results: {}};
+    persist();
+    renderQ();
+    show("quiz");
+  }
+
+  function resume(){
+    var ss = store.session;
+    if(!ss || !ss.ids || !ss.ids.length) return;
+    S = {ids: ss.ids, i: Math.min(ss.i||0, ss.ids.length-1), label: ss.label || "上次进度",
+         sel: [], judged: false, results: ss.results || {}};
+    renderQ();
+    show("quiz");
+  }
+
+  function persist(){
+    if(!S) return;
+    store.session = {ids: S.ids, i: S.i, label: S.label, results: S.results};
+    save();
+  }
+
+  function cur(){ return BY_ID[S.ids[S.i]]; }
+
+  /* ---------- 渲染一题 ---------- */
+  function renderQ(){
+    var q = cur();
+    S.sel = [];
+    S.judged = false;
+
+    $("qType").textContent = q.type === "single" ? "单选" : "多选";
+    $("qType").className = "pill" + (q.type === "multi" ? " multi" : "");
+    $("qCh").textContent = CH_FULL[q.ch] || q.ch;
+    $("qStem").textContent = q.stem;
+
+    $("counter").textContent = (S.i + 1) + " / " + S.ids.length;
+    $("pbarFill").style.width = ((S.i + 1) / S.ids.length * 100) + "%";
+
+    var box = $("qOpts");
+    box.innerHTML = "";
+    q.opts.forEach(function(pair){
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.dataset.k = pair[0];
+      b.innerHTML = '<span class="k">' + pair[0] + '</span><span class="t">' + esc(pair[1]) + '</span>';
+      b.onclick = function(){ pick(pair[0]); };
+      box.appendChild(b);
+    });
+
+    $("feedback").className = "feedback";
+    $("feedback").innerHTML = "";
+
+    var prev = S.results[q.id];
+    if(prev){
+      S.judged = true;
+      S.sel = prev.sel ? prev.sel.split("") : [];
+      paint(q, S.sel, "review", null);
+    }else{
+      renderActions();
+    }
+  }
+
+  function addReveal(act){
+    var r = document.createElement("button");
+    r.className = "link-btn";
+    r.textContent = "看答案与考点";
+    r.onclick = reveal;
+    act.appendChild(r);
+  }
+  function renderActions(){
+    var q = cur(), act = $("qActions");
+    act.innerHTML = "";
+    if(S.judged){
+      var b = document.createElement("button");
+      b.className = "btn primary";
+      b.textContent = (S.i + 1 >= S.ids.length) ? "看结果 →" : "下一题 →";
+      b.onclick = next;
+      act.appendChild(b);
+      return;
+    }
+    if(q.type === "multi"){
+      var m = document.createElement("button");
+      m.className = "btn primary";
+      m.style.flex = "1";
+      m.textContent = "确认答案" + (S.sel.length ? "（已选 " + S.sel.slice().sort().join(" ") + "）" : "");
+      m.disabled = S.sel.length === 0;
+      m.onclick = judge;
+      act.appendChild(m);
+      addReveal(act);
+    }else{
+      var h = document.createElement("div");
+      h.style.cssText = "color:var(--muted);font-size:12.5px;text-align:center;flex:1";
+      h.textContent = "点一个选项即可判定";
+      act.appendChild(h);
+      addReveal(act);
+    }
+  }
+
+  function pick(k){
+    if(S.judged) return;
+    var q = cur();
+    if(q.type === "multi"){
+      var i = S.sel.indexOf(k);
+      if(i >= 0) S.sel.splice(i, 1); else S.sel.push(k);
+      var kids = $("qOpts").children;
+      for(var j = 0; j < kids.length; j++){
+        kids[j].classList.toggle("selected", S.sel.indexOf(kids[j].dataset.k) >= 0);
+      }
+      renderActions();
+    }else{
+      S.sel = [k];
+      var kids2 = $("qOpts").children;
+      for(var t = 0; t < kids2.length; t++){
+        kids2[t].classList.toggle("selected", kids2[t].dataset.k === k);
+      }
+      judge();
+    }
+  }
+
+  function judge(){
+    if(S.judged || !S.sel.length) return;
+    var q = cur();
+    var mine = S.sel.slice().sort().join("");
+    var ok = mine === q.ans;
+    S.judged = true;
+    S.results[q.id] = {ok: ok, sel: mine};
+    store.progress[q.id] = ok ? "ok" : "no";
+    persist();
+    paint(q, S.sel, "judge", ok);
+  }
+
+  function paint(q, sel, mode, ok){
+    var kids = $("qOpts").children;
+    for(var i = 0; i < kids.length; i++){
+      var el = kids[i], k = el.dataset.k;
+      var chosen = sel.indexOf(k) >= 0, correct = q.ans.indexOf(k) >= 0;
+      el.classList.add("locked");
+      el.classList.remove("selected");
+      if(correct) el.classList.add("correct");
+      else if(chosen) el.classList.add("wrong");
+    }
+
+    var ansTxt = q.ans.split("").join(" ");
+    var fb = $("feedback");
+    var cls, head, icon;
+    if(mode === "judge"){
+      cls = ok ? "fb-ok" : "fb-no";
+      head = ok ? "回答正确" : "回答错误";
+      icon = ok ? "✓" : "✕";
+    }else{
+      cls = "fb-mid"; head = "答案与考点"; icon = "i";
+    }
+    fb.className = "feedback show " + cls;
+    fb.innerHTML =
+      '<div class="fb-head"><span class="fb-icon">' + icon + '</span>' + head + '</div>' +
+      '<div class="fb-ans">正确答案 <b>' + ansTxt + '</b>' +
+        (mode === "judge" ? '　·　你选了 <b>' + (sel.slice().sort().join(" ") || "—") + '</b>' : '') +
+      '</div>' +
+      ((q.kp || q.desc) ?
+        '<div class="kp"><h4>考点 · ' + esc(q.kp) + '</h4>' +
+        '<p>' + esc(q.desc) + '</p>' +
+        (q.warn ? '<div class="warn">⚠ 易混：' + esc(q.warn) + '</div>' : '') +
+        '</div>' : '');
+
+    renderActions();
+    raf(function(){
+      if(fb.scrollIntoView){
+        try{ fb.scrollIntoView({block:"nearest", behavior:"smooth"}); }catch(e){}
+      }
+    });
+  }
+
+  function next(){
+    if(S.i + 1 >= S.ids.length){ finish(); return; }
+    S.i++;
+    persist();
+    renderQ();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  /* ---------- 结果 ---------- */
+  function finish(){
+    var ids = S.ids, ok = 0, wrong = [];
+    ids.forEach(function(id){
+      var r = S.results[id];
+      if(r && r.ok) ok++;
+      else if(r) wrong.push(id);
+    });
+    var total = ids.length, rate = total ? Math.round(ok / total * 100) : 0;
+
+    $("rsRate").textContent = rate + "%";
+    $("rsTitle").textContent = rate >= 90 ? "这一轮很稳" : (rate >= 70 ? "还差一点" : "需要再过一遍");
+    $("rsSub").textContent = "共 " + total + " 题 · 正确 " + ok + " · 错误 " + wrong.length;
+
+    var arc = $("ringArc"), C = 2 * Math.PI * 65;
+    arc.style.strokeDasharray = C;
+    arc.style.strokeDashoffset = C;
+    raf(function(){
+      arc.style.strokeDashoffset = C * (1 - rate / 100);
+    });
+
+    var box = $("rsWrong");
+    box.innerHTML = "";
+    if(!wrong.length){
+      box.innerHTML = '<div class="wrong-item" style="text-align:center;color:var(--muted);font-size:13px;padding:20px">全部答对，没有错题</div>';
+    }
+    wrong.slice(0, 40).forEach(function(id){
+      var q = BY_ID[id], r = S.results[id];
+      var stem = q.stem.length > 78 ? q.stem.slice(0, 78) + "…" : q.stem;
+      var el = document.createElement("div");
+      el.className = "wrong-item";
+      el.innerHTML = '<div class="t">' + esc(stem) + '</div>' +
+        '<div class="a"><span>你选 <b>' + ((r.sel || "").split("").join(" ") || "—") + '</b></span>' +
+        '<span>正确 <em>' + q.ans.split("").join(" ") + '</em></span>' +
+        '<i>' + esc(q.kp) + '</i></div>';
+      box.appendChild(el);
+    });
+
+    $("btnRetryWrong").disabled = wrong.length === 0;
+    $("btnRetryWrong").style.opacity = wrong.length === 0 ? .45 : 1;
+    $("btnRetryWrong").onclick = function(){
+      if(!wrong.length) return;
+      start(wrong, "错题重刷");
+    };
+
+    store.session = null;
+    save();
+    show("result");
+  }
+
+  /* ---------- 题目导航（随时跳到任意一题） ---------- */
+  function openNav(){
+    if(!S || $("quiz").classList.contains("hidden")) return;
+    $("navLabel").textContent = S.label + " · " + S.ids.length + " 题";
+    var grid = $("navGrid");
+    grid.innerHTML = "";
+    S.ids.forEach(function(id, idx){
+      var r = S.results[id];
+      var b = document.createElement("button");
+      b.className = "num" + (idx === S.i ? " cur" : "") + (r ? (r.ok ? " ok" : " no") : "");
+      b.textContent = idx + 1;
+      b.title = "第 " + (idx + 1) + " 题" + (r ? (r.ok ? " · 已答对" : " · 已答错") : " · 未作答");
+      b.onclick = function(){ goto(idx); };
+      grid.appendChild(b);
+    });
+    $("navMask").classList.remove("hidden");
+  }
+  function closeNav(){ $("navMask").classList.add("hidden"); }
+  function goto(i){
+    if(i < 0 || i >= S.ids.length) return;
+    S.i = i;
+    persist();
+    renderQ();
+    show("quiz");
+    closeNav();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  function reveal(){
+    if(S.judged) return;
+    S.judged = true;
+    paint(cur(), [], "review", null);
+  }
+  function gotoUnseen(){
+    for(var i = 0; i < S.ids.length; i++){
+      if(!S.results[S.ids[i]]){ goto(i); return; }
+    }
+    alert("本轮所有题都已作答");
+  }
+
+  /* ---------- 事件 ---------- */
+  $("btnStart").onclick = function(){ start(QS.map(function(q){ return q.id; }), "全部题目"); };
+  $("btnRandom").onclick = function(){
+    var pool = QS.map(function(q){ return q.id; });
+    for(var i = pool.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+    }
+    start(pool.slice(0, 10), "随机 10 题");
+  };
+  $("btnWrong").onclick = function(){
+    var ids = QS.filter(function(q){ return store.progress[q.id] === "no"; }).map(function(q){ return q.id; });
+    if(!ids.length){ alert("目前没有错题，先刷一轮吧"); return; }
+    start(ids, "错题重刷");
+  };
+  $("btnResume").onclick = resume;
+  $("btnBack").onclick = function(){ persist(); renderHome(); show("home"); };
+  $("btnHome2").onclick = function(){ S = null; persist(); renderHome(); show("home"); };
+
+  document.addEventListener("keydown", function(e){
+    if($("quiz").classList.contains("hidden")) return;
+    if(!$("navMask").classList.contains("hidden")){ if(e.key === "Escape") closeNav(); return; }
+    var k = e.key.toUpperCase();
+    if(k === "ENTER" || k === " "){
+      e.preventDefault();
+      if(S.judged) next();
+      else if(cur().type === "multi" && S.sel.length) judge();
+      return;
+    }
+    var idx = -1;
+    if("ABCD".indexOf(k) >= 0) idx = "ABCD".indexOf(k);
+    else if("1234".indexOf(k) >= 0) idx = "1234".indexOf(k);
+    if(idx >= 0){
+      var q = cur();
+      if(q.opts[idx]) pick(q.opts[idx][0]);
+    }
+  });
+
+  $("counter").onclick = openNav;
+  $("btnNavClose").onclick = closeNav;
+  $("navMask").onclick = function(e){ if(e.target === $("navMask")) closeNav(); };
+  $("btnNavUnseen").onclick = gotoUnseen;
+  $("btnNavAnswer").onclick = function(){ reveal(); closeNav(); };
+  $("btnBig").onclick = function(){ show("big"); };
+  $("btnBigBack").onclick = function(){ renderHome(); show("home"); };
+  $("btnBigHome").onclick = function(){ renderHome(); show("home"); };
+
+  renderHome();
+})();
+</script>
+</body>
+</html>
