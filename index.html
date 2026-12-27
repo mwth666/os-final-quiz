@@ -286,18 +286,20 @@ body.pin-nav .sheet{pointer-events:auto;box-shadow:-6px 0 24px rgba(0,0,0,.10);b
       <button class="icon-btn" id="btnBigBack" title="返回首页">←</button>
       <div style="flex:1;font-weight:750;font-size:15px">大题速记</div>
     </header>
-    <p class="sub" style="margin:0 2px 4px">作业中的公式计算题专题、2025 年下 A 卷 3 道分析题 + 3 道设计题要点，以及进程同步 PV 模板。点开看答题步骤。</p>
+    <p class="sub" style="margin:0 2px 4px">作业中的公式计算题专题、2025 年下 A 卷 3 道分析题 + 3 道设计题要点，以及进程同步 PV 模板。点开看答题步骤。题库已按平台公布的标准答案逐题核对（作业3/4/5 共 135 题全部一致）。</p>
     <div class="big-list">
       <details class="det"><summary><span class="tag">作业3·5</span><span>50 位虚地址、16KB 页帧、4B 页表项：单层页表总大小？</span></summary><div class="body">
         <p>页内偏移 = <code>log₂16K = 14</code> 位，虚页数 = <code>2^(50-14) = 2^36</code> 个。</p>
         <p>页表总大小 = <code>2^36 × 4B = 2^38 B = 256GB</code>。这就是为什么单层页表不可行，必须引入多级页表与快表。</p>
         <p>通式：<code>页表大小 = 2^(虚地址位数 - 页内偏移位数) × 页表项字节数</code>。</p>
+        <p><b>平台标准答案：C</b>（即值为 2^38 B / 256GB 的公式项）。原卷四个选项为公式图片，按上面结果对照选即可。</p>
       </div></details>
 
       <details class="det"><summary><span class="tag">作业3·8 / 39</span><span>分段最大段长与分页分块大小的位分配计算</span></summary><div class="body">
         <p><b>作业3·8</b>：地址 32 位、段号 8 位 ⇒ 段内偏移 = <code>32-8 = 24</code> 位，最大段长 = <code>2^24 B = 16MB</code>。</p>
         <p><b>作业3·39</b>：逻辑地址 24 位、页号 14 位 ⇒ 页内偏移 = <code>24-14 = 10</code> 位，主存分块大小 = <code>2^10 B = 1KB</code>。</p>
         <p>口诀：<code>最大段长 / 页大小 = 2^(总位数 - 段号或页号位数)</code>，先算低位偏移再看 2 的幂。</p>
+        <p><b>平台标准答案：作业3·8 = C（2^24 B 那一项）、作业3·39 = D（2^10 B 那一项）</b>，原卷选项为公式图片。</p>
       </div></details>
 
       <details class="det"><summary><span class="tag">计算速查</span><span>作业高频计算：位图、混合索引、缓冲流水线、磁盘调度</span></summary><div class="body">
